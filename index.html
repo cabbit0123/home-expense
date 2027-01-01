@@ -462,6 +462,8 @@ html body #sheet #subBtns:not([hidden]){float:right;display:flex;flex-wrap:wrap;
 html body #sheet .tickrow>div:not(#subBtns){clear:both}
 html body .chips.curpick{display:none}
 .addmonth{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0}html body .addmonth select{width:auto;min-height:0;height:34px;margin:0;padding:0 8px;font-size:14px}html body .addmonth button{flex:0 0 auto;min-height:0;height:34px;padding:0 14px;font-size:13px}html body button.addlink{border:0;background:none;color:var(--acc);font-weight:600;font-size:13px}#dropMonth{display:block;margin:6px auto 0}
+html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;margin-top:8px;color:#d0473a;text-decoration-color:#d0473a}#travDrop[hidden]{display:none}
+.mark{display:inline-block;font-style:normal;color:var(--acc);vertical-align:-2px}.mark svg{display:block;height:15px}.mark.bird svg{width:22px}.mark.plane svg{width:16px}
 </style>
 </head>
 <body>
@@ -628,6 +630,7 @@ html body .chips.curpick{display:none}
  <details id="travBox"><summary>Travel spending</summary>
  <div class="mut" id="travInfo" style="margin-top:8px"></div>
  <button type="button" id="travSet" class="golink">Load a Travel Expense backup</button>
+ <button type="button" id="travDrop" class="golink bad" hidden>Remove travel spending</button>
  </details>
  <details id="logBox"><summary>Recent changes</summary>
  <div class="mut" style="margin-top:8px">The last 30 days, up to 100 changes. Tap one to see more or undo it. Kept on this device only, not in backups.</div>
@@ -1235,6 +1238,12 @@ $('flagFind').oninput=flagList;
 $('flagFind').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();placeSet($('place').value);$('flagBtn').focus()}else if(e.key==='Enter'){e.preventDefault();const hit=$('flagFind').value.trim()&&placeMatches($('flagFind').value)[0];if(hit)choosePlace(hit[0])}};
 for(const i of ['spread','repeat'])$(i).closest('label').after($(i+'Box'));
 document.querySelector('#sheet .tickrow').prepend($('subBtns'));
+// the two characters above are stand-ins, drawn here as the bird and the plane
+const MARKS={'\uE001':['bird','0 0 90 60','<path d="M46 32Q40 10 18 4Q28 24 34 34Z" opacity=".75"/><path d="M6 32L27 30.5Q42 26 60 31Q64 22 73 24Q79 26 80 30L89 33L79 36Q70 46 52 44Q38 43 28 37.5L7 40L14 36Z"/><path d="M56 34Q52 8 26 0Q34 24 42 37Z"/>'],
+ '\uE002':['plane','0 0 64 64','<path transform="rotate(90 32 32)" d="M32 3c3 0 4.5 3.5 4.5 8v13L60 38v6L36.5 36.5 35.5 50 43 56v4.5L32 57.5 21 60.5V56l7.5-6-1-13.5L4 44v-6L27.5 24V11c0-4.5 1.5-8 4.5-8z"/>']};
+function drawMarks(root){const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];for(let n=walk.nextNode();n;n=walk.nextNode())if(/[\uE001\uE002]/.test(n.data)&&n.parentNode.nodeName!=='SCRIPT')found.push(n);
+ found.forEach(n=>n.replaceWith(...n.data.split(/([\uE001\uE002])/).filter(Boolean).map(t=>{const m=MARKS[t];if(!m)return document.createTextNode(t);const i=document.createElement('i');i.className='mark '+m[0];i.setAttribute('role','img');i.setAttribute('aria-label',m[0]==='bird'?'Home':'Travel');i.innerHTML='<svg viewBox="'+m[1]+'" fill="currentColor" aria-hidden="true">'+m[2]+'</svg>';return i})))}
+new MutationObserver(()=>drawMarks(document.body)).observe(document.body,{childList:true,subtree:true});
 function resetForm(){$('sub').value='';$('spreadBy').value='days';placeSet('');editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
 function editEntry(x){$('sub').value=x.sub||'';placeSet(x.place);editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('spreadBy').value=x.months>1?'months':'days';$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
 $('repeat').onchange=()=>{yearlyIf();repeatUI()};
@@ -1404,7 +1413,7 @@ const plural=(n,w,ws)=>n.toLocaleString('en-GB')+' '+(n===1?w:ws||w+'s');
 // savings count from the first month with any income, as spending before it has nothing to set against
 const firstIncome=()=>[...Object.entries(data.salary),...Object.entries(data.extraInc)].filter(([,v])=>v>0).map(([m])=>m).sort()[0];
 // savings run from the first month with a salary or any spending
-const firstMoney=()=>[firstIncome(),...partsOf().keys()].filter(Boolean).sort()[0];
+const firstMoney=()=>[firstIncome(),...added(),...partsOf().keys()].filter(Boolean).sort()[0];
 const earning=m=>{const from=firstMoney();return !!from&&m>=from&&m<=thisMonth()};
 function savedIn(months){const l=months.filter(earning);return l.length?l.reduce((s,m)=>s+incomeFor(m)-figures(m).total,0):null}
 // every month so far in a year, so a month with income but no spending still adds to savings
@@ -1583,9 +1592,9 @@ function renderMix(){
  const top=bar(f.h,f.t);top.style.marginTop='8px';head.append(top,key('Home',f.h,'ho'),key('Travel',f.t,'tr'));
  const facts=[];if(n)facts.push('Average '+money(past/n)+' a month');if(f.saved!==null)facts.push(f.saved<-0.005?'Overspent by '+money(-f.saved):'Savings '+money(f.saved));
  facts.forEach((t,i)=>{const d=el('div',t,'mut');if(!i)d.style.marginTop='8px';head.append(d)});
- const hm=[...partsOf().keys()].sort()[0],tm=travRows().map(r=>r.x.date.slice(0,7)).sort()[0];
- if(f.saved!==null&&f.months.some(m=>m<f.from))head.append(el('div','Savings count from '+monthName(f.from)+', your first month with income.','fine'));
- if(hm&&tm&&tm<hm&&f.months.some(m=>m<hm))head.append(el('div','Your home entries here start in '+monthName(hm)+', so earlier months show travel only.','fine'));
+ const hm=[...added(),...partsOf().keys()].sort()[0],tm=travRows().map(r=>r.x.date.slice(0,7)).sort()[0];
+ 
+ 
  out.push(head,...problem());
  // trips in other currencies
  const curs=[...new Set(data.travel.trips.filter(t=>t.items.length&&t.home!==HOME).map(t=>t.home))];
@@ -1604,11 +1613,11 @@ function renderMix(){
   return list.map(g=>{const d=el('details'),sm=el('summary'),r=el('div',null,'srow'),id='mix|'+yearPick+'|'+mixPane+'|'+g.k,b=bar(g.h,g.t);r.append(el('span',name(g),'sname'),el('span',fmt(g.all),'snum'));b.style.cssText='height:6px;margin-top:5px;background:none;width:'+Math.max(g.all,0)/max*100+'%';
    sm.append(r,b,el('div',extra?extra(g):'Home '+fmt(g.h)+' · Travel '+fmt(g.t),'spair'));d.append(sm);
    const fill=()=>{if(d.children.length>1)return;const seen=new Map();g.l.forEach(r=>{const w=r.x.whole||r.x,i=r.src+(r.t?.id||'')+w.id;seen.has(i)?seen.get(i).v+=r.v:seen.set(i,{...r,w,v:r.v})});const rows=[...seen.values()].sort((a,b)=>b.w.date.localeCompare(a.w.date));
-    let shown=0;const more=btn('',()=>add(),'allmore'),add=()=>{more.remove();rows.slice(shown,shown+=50).forEach(r=>{const l=el('div',null,'line');l.append(el('span',(r.src==='home'?'🏠 ':'✈️ ')+shortDay(r.w.date)+(all?' '+r.w.date.slice(0,4):'')+' · '+(r.w.note||r.w.cat)+(r.t&&mixPane==='Category'?' ('+r.t.name+')':'')+(r.w.refund?' · refund':'')),el('span',fmt(r.v)));d.append(l)});if(shown<rows.length){more.textContent='Show more ('+(rows.length-shown)+')';d.append(more)}};add()};
+    let shown=0;const more=btn('',()=>add(),'allmore'),add=()=>{more.remove();rows.slice(shown,shown+=50).forEach(r=>{const l=el('div',null,'line');l.append(el('span',(r.src==='home'?'\uE001 ':'\uE002 ')+shortDay(r.w.date)+(all?' '+r.w.date.slice(0,4):'')+' · '+(r.w.note||r.w.cat)+(r.t&&mixPane==='Category'?' ('+r.t.name+')':'')+(r.w.refund?' · refund':'')),el('span',fmt(r.v)));d.append(l)});if(shown<rows.length){more.textContent='Show more ('+(rows.length-shown)+')';d.append(more)}};add()};
    d.open=opened.has(id);if(d.open)fill();d.ontoggle=()=>{if(d.open){opened.add(id);fill()}else opened.delete(id)};return d})};
  if(!f.rows.length)pane=sec(null,el('div','Nothing logged yet.','mut'));
  else if(mixPane==='Category'){const nm=mixCat();pane=sec('By category',...groups(r=>nm(r.x.cat),g=>catName(g.k)));pane.firstChild.dataset.cur=curName(HOME);pane.append(el('div','Categories with the same name in both apps are added together. Tap one to see its entries.','fine'))}
- else if(mixPane==='Trips'){const byT=r=>r.t?'t'+r.t.id:'home';pane=sec('Home and each trip',...groups(byT,g=>g.k==='home'?'🏠 Home':'✈️ '+g.l[0].t.name,g=>plural(new Set(g.l.map(r=>r.x.id)).size,'expense')+' · '+share(g.all,pos)+' of the total'));pane.firstChild.dataset.cur=curName(HOME)}
+ else if(mixPane==='Trips'){const byT=r=>r.t?'t'+r.t.id:'home';pane=sec('Home and each trip',...groups(byT,g=>g.k==='home'?'\uE001 Home':'\uE002 '+g.l[0].t.name,g=>plural(new Set(g.l.map(r=>r.x.id)).size,'expense')+' · '+share(g.all,pos)+' of the total'));pane.firstChild.dataset.cur=curName(HOME)}
  else{let rows;
   if(all)rows=[...new Set(f.months.map(m=>m.slice(0,4)))].map(y=>{const g=mixFigures(y);return [y,line(g),()=>{yearPick=y;renderStats()}]});
   else rows=f.byMonth.map(b=>[new Date(b.m+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long'}).slice(0,3),line(b),b.h?()=>openMonth(b.m):null]);
@@ -1618,7 +1627,8 @@ function renderMix(){
  out.push(sec(null,el('div',travelLine(),'mut'),foot,el('div','A newer file replaces these figures, so nothing is counted twice. Make corrections in Travel Expense.','fine')));
  box.replaceChildren(...out)}
 let dropTrav=false;
-function travInfo(){$('travInfo').textContent=data.travel?travelLine():'Load a Travel Expense backup to see home and travel spending together.';$('travSet').textContent=data.travel?'See or replace the travel figures ›':'Load a Travel Expense backup ›'}
+$('travDrop').onclick=()=>{const b=$('travDrop');if(b.textContent!=='Tap to confirm'){b.textContent='Tap to confirm';return}delete data.travel;travMsg='';store();render();paint();travInfo();toast('Travel figures removed')};
+function travInfo(){$('travDrop').hidden=!data.travel;$('travDrop').textContent='Remove travel spending';$('travInfo').textContent=data.travel?travelLine():'Load a Travel Expense backup to see home and travel spending together.';$('travSet').textContent=data.travel?'See or replace the travel figures ›':'Load a Travel Expense backup ›'}
 const toMix=()=>{scope='both';if(view!=='home')go('home');screen='stats';window.scrollTo(0,0);render();paint()};
 $('travSet').onclick=()=>{$('lookDone').onclick();toMix()};
 
@@ -1636,7 +1646,7 @@ function renderHome(){
   if(!tag){const bar=el('span',null,'tbar'),fill=el('i');fill.style.width=Math.max(f.total,0)/max*100+'%';bar.append(fill);c.append(bar)}
   c.onclick=()=>openMonth(m);return c};
  const mix=el('button',null,data.travel?'on':null);mix.id='mixCard';mix.type='button';mix.onclick=()=>{if(data.travel)yearPick=year;toMix()};
- if(data.travel){const g=mixFigures(year),r=el('div',null,'srow');r.append(el('b','🏠 + ✈️ in '+year),el('b',money(round0(g.all))));mix.append(r,el('small','Home '+fmt(round0(g.h))+' · Travel '+fmt(round0(g.t))+' · travel as of '+shortDay(data.travel.at)))}
+ if(data.travel){const g=mixFigures(year),r=el('div',null,'srow');r.append(el('b','\uE001 + \uE002 in '+year),el('b',money(round0(g.all))));mix.append(r,el('small','Home '+fmt(round0(g.h))+' · Travel '+fmt(round0(g.t))+' · travel as of '+shortDay(data.travel.at)))}
  $('trips').replaceChildren(card(now,'This month'),...(data.travel?[mix]:[]),...later.map(m=>card(m,'Coming up')),...(past.length?[el('h2','Past months'),...byYear(past).flatMap(([y,ms])=>yearGroup(y,ms.map(m=>card(m))))]:[]));
  $('trips').append(addMonthUI());
  checkBox('checks',data.items)}
