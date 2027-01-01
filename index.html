@@ -409,7 +409,7 @@ html body .mtable td button{font-weight:600}
 html body #cmpPick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}html body #homeStats #cmpPick button{width:100%;margin:0;min-height:34px;padding:5px 2px;font-size:13px;text-align:center;white-space:nowrap}@media(min-width:480px){html body #cmpPick{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #budgetTile{cursor:pointer}#budgetLeft:focus-visible{outline:2px solid var(--acc);outline-offset:2px}html body #savings label{display:block;margin-top:12px}html body #savings label[for=salary]{margin-top:6px}
 html body #savings .lab{margin-top:10px;gap:2px}html body #savings .lab :is(label,.inclabel){margin:0;font-size:13px}html body #savings .lab .info{height:auto;width:auto;font-size:13px;padding:6px;margin:-6px 0;border:0;background:none;color:var(--mut)}html body #savings form>.lab:first-child{margin-top:8px}html body #savings .lab+input,html body #savings .exrow:first-child{margin-top:5px}
-html body #budgetMore{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:6px 0 10px}html body #budgetMore summary{font-size:13px;font-weight:600;padding:10px 0;min-height:0}html body #budgetMore[open]{padding-bottom:4px}
+html body #savings :is(#budgetMore,#daysMore){background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:6px 0 0}html body #savings :is(#budgetMore,#daysMore) summary{font-size:13px;font-weight:600;padding:10px 0;min-height:0}html body #savings :is(#budgetMore,#daysMore)[open]{padding-bottom:4px}html body #savings #daysMore{margin:0 0 10px}
 .mtable td{font-variant-numeric:tabular-nums}.mtable td.bud{line-height:1.25}.mtable td.bud small{display:block;font-size:11px;color:var(--mut)}.mtable td.bud.over small{color:var(--bad);font-weight:600}
 h2.noted{position:relative}h2.noted .info{padding:6px;margin:-6px 0 -6px 2px;font-size:14px;color:var(--mut);height:auto;width:auto;min-width:0}h2.noted .bubble{left:0;bottom:calc(100% + 8px);z-index:3;font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:0}
 .mtable .sumrow td.bud small{font-weight:400}.mtable .sumrow td.bud.over small{font-weight:600}
@@ -418,6 +418,16 @@ html body h2 .budBtn{float:right;margin:-5px 0 0 10px;padding:0 11px;height:28px
 html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}html body :is(#lookTitle,#orderTitle){margin:0;font-size:16px}html body :is(#lookPage,#orderPage) .backtop button{width:38px;height:38px;min-height:0;padding:0;font-size:16px;border-radius:10px}
 #sheet .foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){#sheet .inner{min-height:100%;display:flex;flex-direction:column}#sheet #add{flex:1 0 auto;display:flex;flex-direction:column}#sheet #add>.lower{margin-top:auto}html body #sheet .pad button{min-height:44px;min-height:clamp(44px,6.8dvh,60px);font-size:22px}}
+html body #sheet .amount{align-items:stretch}html body #sheet .amount #amt{height:72px;line-height:1;padding:0 12px;letter-spacing:-.5px}html body #sheet .amount .curbox{height:72px;flex:0 0 112px}html body #sheet .amount .curbox input{padding:0 22px 0 10px}
+#sheet .tickrow{flex-wrap:wrap;gap:4px 10px}#sheet .tickrow label{white-space:nowrap}
+@media(max-width:600px){#sheet #add>.upper{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between}#sheet #add>.upper>*{flex:none}html body #sheet .pad button{min-height:clamp(44px,7.6dvh,68px)}}
+@media(max-width:600px) and (min-height:780px){html body #sheet .amount :is(#amt,.curbox),html body #sheet .amount #amt{height:clamp(96px,12.5dvh,120px)}html body #sheet :is(#cat,#date){height:53px;margin-bottom:-6px}html body #sheet #note{height:53px;margin-bottom:-6px}html body #sheet .noterow button{height:46px}html body #sheet #catFace{height:42px}html body #sheet .pays button{padding:8px 2px}}
+@media(max-width:600px) and (max-height:660px){html body #sheet .amount :is(#amt,.curbox),html body #sheet .amount #amt{height:62px}}
+html[data-style] .hit.check.sel{background:color-mix(in srgb,var(--acc) 40%,var(--card))!important;color:var(--ink)!important;outline:0;border-color:transparent}html[data-style] .hit.check.sel .mut{color:var(--ink)!important}
+.ckbar{display:flex;gap:8px;margin-top:8px}html body .ckbar button{min-height:0;height:34px;padding:0 12px;font-size:13px;font-weight:600}html body .ckbar .ckgo{margin-left:auto;background:var(--btn);border-color:var(--btn);color:var(--btnink)}html body .ckbar .ckgo:disabled{opacity:.45}:is(#checks,#monthChecks) .hit{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#awayCal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none}#awayCal span{text-align:center;font-size:12px;color:var(--mut)}
+html body #savings #awayCal button{min-height:0;height:36px;padding:0;font-size:14px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mut)}html body #savings #awayCal button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:transparent;color:var(--ink);font-weight:600}
+.calbtns{display:flex;gap:8px}html body #savings .calbtns button{flex:1;min-height:0;height:34px;padding:0 8px;font-size:13px;margin:0}
 </style>
 </head>
 <body>
@@ -467,6 +477,9 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
   <div class="lab"><span id="extraLabel" class="inclabel">Other money received this month ($)</span><button type="button" id="extraInfo" class="info" aria-label="About other money" aria-controls="stats" aria-expanded="false">ⓘ</button></div><div id="extraRows" role="group" aria-labelledby="extraLabel"></div><button type="button" id="extraAdd">+ Add another</button>
   <details id="budgetMore"><summary id="budgetName"></summary><input id="monthBudget" aria-labelledby="budgetName" inputmode="decimal" autocomplete="off">
   <div class="mut" id="budgetHint" style="margin-top:4px"></div></details>
+  <details id="daysMore"><summary id="daysName"></summary><div class="mut">Filled days are in Singapore. Tap or drag over the days you were away.</div>
+  <div id="awayCal" role="group" aria-labelledby="daysName"></div>
+  <div class="calbtns"><button type="button" id="calHere">Here all month</button><button type="button" id="calAway">Away all month</button></div></details>
   <div class="bad" id="incErr" role="alert"></div>
   <button class="main">Save</button>
  </form>
@@ -494,7 +507,7 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
 </div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden><div class="inner">
  <div class="top"><h2 id="formTitle">Add expense</h2><button type="button" id="close" aria-label="Cancel">✕</button></div>
- <form id="add"><div class="upper">
+ <form id="add"><div class="upper"><div class="money">
   <div class="amount"><div class="curbox"><input id="curFind" aria-label="Currency" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-controls="curList" aria-expanded="false"><select id="cur" tabindex="-1" aria-hidden="true"></select></div><input id="amt" inputmode="none" placeholder="0" aria-label="Amount" autocomplete="off"></div>
   <div id="curList" role="listbox" hidden></div>
   <div id="rateLine" class="mut ratehead" hidden><span id="rateText"></span><button type="button" class="redo" aria-label="Get the latest rate" data-tip="Get the latest daily rate from exchangerate-api.com. For cash, goes back to your cash rate if you saved one.">↻</button><button type="button" id="rateChange">Edit rate</button></div>
@@ -506,17 +519,20 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
     <div class="mut" id="cashSum" aria-live="polite"></div>
     <div class="mut fixnote">Cash rate stays fixed until you change it here.</div>
     <div class="raterow"><button type="button" id="cashSave">Save</button><button type="button" id="cashDrop">Remove</button><button type="button" id="cashCancel">Cancel</button></div></div></div>
+  </div><div class="name">
   <label for="note" class="quiet">Title</label><div class="noterow"><input id="note" placeholder="Title"><button type="button" id="addDetails" aria-label="Add details" aria-controls="details">📝</button></div>
   <textarea id="details" rows="3" aria-label="Details" placeholder="More details" hidden></textarea>
+  </div><div class="what">
   <div class="row" id="catRow">
    <div><label for="cat" class="quiet">Category</label><span class="catwrap"><select id="cat"></select><span id="catFace" aria-hidden="true">Category<b>▾</b></span></span></div>
    <div><label for="date" id="dateLabel" class="quiet">Date</label><input id="date" type="date" required></div>
   </div>
   <button type="button" id="formEdit" style="border:0;background:none;padding:6px 2px 0;font-size:13px;color:var(--acc)">Edit</button>
-  <label><input type="checkbox" id="repeat">Repeat</label>
-  <div id="repeatBox" hidden><label for="every">How often</label><select id="every"><option value="1">Every month</option><option value="12">Every year</option></select><label for="until">End date (optional)</label><input id="until" type="date"><div class="mut" style="margin-top:4px">Leave blank to keep repeating.</div></div>
-  <div class="tickrow"><label><input type="checkbox" id="spread">Spread across days</label><label id="checkLab"><input type="checkbox" id="toCheck" aria-label="Check this later">⚠️ Check</label></div>
+  </div>
+  <div class="ticks"><div class="tickrow"><label><input type="checkbox" id="spread">Spread across days</label><label><input type="checkbox" id="repeat">Repeat</label><label id="checkLab"><input type="checkbox" id="toCheck" aria-label="Check this later">⚠️ Check</label></div>
   <div id="spreadBox" hidden><label for="days">How many days?</label><div class="stepper"><button type="button" id="daysLess" aria-label="One day fewer">−</button><input id="days" type="number" readonly min="2" max="731"><button type="button" id="daysMore" aria-label="One day more">+</button></div><div class="mut" id="spreadHint" style="margin-top:4px"></div></div>
+  <div id="repeatBox" hidden><label for="every">How often</label><select id="every"><option value="1">Every month</option><option value="12">Every year</option></select><label for="until">End date (optional)</label><input id="until" type="date"><div class="mut" style="margin-top:4px">Leave blank to keep repeating.</div></div>
+  </div>
   <div id="newCatBox" hidden><b id="catBoxTitle" aria-hidden="true">Add a category</b><button type="button" id="closeCatBox" aria-label="Close">✕</button><label for="newCat" id="catLabel" class="quiet">New category: emoji and name</label><div class="row"><input id="newEmoji" aria-label="Choose an emoji" placeholder="🙂" maxlength="16" autocomplete="off" inputmode="none" style="flex:0 0 58px;text-align:center"><input id="newCat" maxlength="30" placeholder="Category Name"><button type="button" id="addCat" style="flex:0 0 auto">Add</button></div>
    <div id="emojiGrid" role="group" aria-label="Emoji" hidden></div>
    <div class="catlinks"><button type="button" id="openOrder">↕ Change the order</button><button type="button" id="hideCat" hidden>Hide</button><button type="button" id="dropCat" class="bad">Remove</button><button type="button" id="cancelCat">Cancel</button></div>
@@ -696,7 +712,10 @@ const monthRows=m=>partsOf().get(m)||[];
 const allMonths=()=>[...new Set([thisMonth(),month,...partsOf().keys()])].sort().reverse();
 const usedMonths=()=>[...new Set([thisMonth(),...partsOf().keys()])].sort().reverse();
 const daysIn=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();
-function figures(m){const rows=monthRows(m),now=today(),total=rows.reduce((s,r)=>s+r.v,0),days=m<thisMonth()?daysIn(m):m===thisMonth()?+now.slice(8):0;
+// data.homeDays[m]: days spent in Singapore that month, when not all of them; a month still running counts the days so far, up to that number
+const awayDays=m=>{const l=data.awayDays?.[m];return Array.isArray(l)?[...new Set(l)].filter(d=>Number.isInteger(d)&&d>=1&&d<=daysIn(m)):null};
+const homeDays=m=>{const l=awayDays(m);if(l)return l.length?daysIn(m)-l.length:null;const n=data.homeDays?.[m];return Number.isInteger(n)&&n>=0&&n<=daysIn(m)?n:null};
+function figures(m){const own=homeDays(m),rows=monthRows(m),now=today(),total=rows.reduce((s,r)=>s+r.v,0),days=m<thisMonth()?own??daysIn(m):m===thisMonth()?(l=>l?+now.slice(8)-l.filter(d=>d<=+now.slice(8)).length:Math.min(+now.slice(8),own??31))(awayDays(m)):0;
  const inBudget=rows.filter(r=>!r.x.extra),counted=inBudget.reduce((s,r)=>s+r.v,0),sofar=inBudget.filter(r=>r.x.date<=now).reduce((s,r)=>s+r.v,0);
  return {rows,total,days,counted,avg:days?sofar/days:null}}
 
@@ -705,6 +724,23 @@ const extraRows=m=>{const t=data.extraInc[m]||0,l=data.extraList?.[m];return Arr
 function extraRow(x={}){const d=el('div',null,'exrow'),a=el('input'),n=el('input'),b=el('button','✕');a.inputMode='decimal';a.placeholder='0';a.value=x.amt||'';a.setAttribute('aria-label','Amount');n.placeholder='e.g. bonus or gift';n.maxLength=60;n.value=x.note||'';n.setAttribute('aria-label','Where it came from');a.autocomplete=n.autocomplete='off';
  b.type='button';b.setAttribute('aria-label','Remove this amount');b.onclick=()=>{d.remove();if(!$('extraRows').children.length)$('extraRows').append(extraRow())};d.append(a,n,b);return d}
 let incMonth='';
+// the calendar keeps its picks until the box is saved
+let calMonth='',calOff=new Set(),calDirty=false;
+function calLoad(m){calMonth=m;calOff=new Set(awayDays(m)||[]);calDirty=false;
+ const lead=(new Date(m+'-01T00:00:00').getDay()+6)%7;
+ $('awayCal').replaceChildren(...['M','T','W','T','F','S','S'].map(d=>{const x=el('span',d);x.setAttribute('aria-hidden','true');return x}),...Array.from({length:daysIn(m)},(_,i)=>{const b=el('button',String(i+1));b.type='button';b.dataset.d=i+1;if(!i)b.style.gridColumnStart=lead+1;return b}));calDraw()}
+function calDraw(){const all=daysIn(calMonth),n=calDirty?all-calOff.size:homeDays(calMonth)??all;
+ $('awayCal').querySelectorAll('button').forEach(b=>{const off=calOff.has(+b.dataset.d);b.setAttribute('aria-pressed',!off);b.setAttribute('aria-label',b.dataset.d+' '+monthName(calMonth)+(off?', away':', in Singapore'))});
+ $('daysName').textContent='Days in Singapore this month · '+(n===all?'all '+all:n+' of '+all)}
+const calSet=(d,off)=>{if(off===calOff.has(d))return;off?calOff.add(d):calOff.delete(d);calDirty=true;calDraw()};
+{const c=$('awayCal');let from=0,off=false,was=null;const at=e=>+document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#awayCal button')?.dataset.d||0;
+ // a drag marks every day between where it started and where the finger is now
+ c.onpointerdown=e=>{const d=at(e);if(!d||!e.isPrimary||e.button)return;e.preventDefault();from=d;off=!calOff.has(d);was=new Set(calOff);calSet(d,off);try{c.setPointerCapture(e.pointerId)}catch{}};
+ c.onpointermove=e=>{const d=from&&at(e);if(!d)return;const a=Math.min(from,d),b=Math.max(from,d);for(let k=1;k<=daysIn(calMonth);k++)calSet(k,k>=a&&k<=b?off:was.has(k))};
+ c.onpointerup=c.onpointercancel=()=>{from=0};
+ c.onkeydown=e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();calSet(+b.dataset.d,!calOff.has(+b.dataset.d))}}}
+$('calHere').onclick=()=>{calOff.clear();calDirty=true;calDraw()};
+$('calAway').onclick=()=>{calOff=new Set(Array.from({length:daysIn(calMonth)},(_,i)=>i+1));calDirty=true;calDraw()};
 // data.budget is the usual amount; data.budgets holds the months that have their own (0 means none that month)
 const ownBudget=m=>!!data.budgets&&Object.hasOwn(data.budgets,m),budgetFor=m=>ownBudget(m)?data.budgets[m]:data.budget||0;
 // a new usual amount starts from this month; past months with something logged keep what they had.
@@ -718,7 +754,7 @@ const incomeFor=m=>salaryFor(m)+(data.extraInc[m]||0);
 const savedText=v=>v<-0.005?'Overspent by '+money(-v):money(Math.max(v,0));
 function savingsUI(m,total){const sal=salaryFor(m),extra=data.extraInc[m]||0,inc=sal+extra,show=inc>0||savedIn([m])!==null;
  $('savings').firstElementChild.textContent='💰 '+(!show?'Savings · add your salary':inc-total<-0.005?savedText(inc-total):'Savings · '+savedText(inc-total));
- $('salary').value=sal||'';$('extraRows').replaceChildren(...(extra?extraRows(m):[{}]).map(extraRow));{const h=document.querySelector('#monthStats .backhead h2');if(h)h.textContent='Stats · '+monthName(m)}$('monthBudget').value=ownBudget(m)?data.budgets[m]:'';$('monthBudget').placeholder=data.budget?fmt(data.budget):'No budget';$('budgetName').textContent='Budget for this month · '+(budgetFor(m)?money(budgetFor(m)):'none');$('budgetHint').textContent=data.budget?'Leave blank for your usual '+money(data.budget)+', or enter 0 for none.':'Your usual budget is in Settings.';if(incMonth!==m){incMonth=m;$('budgetMore').open=false}$('incErr').textContent='';
+ $('salary').value=sal||'';$('extraRows').replaceChildren(...(extra?extraRows(m):[{}]).map(extraRow));{const h=document.querySelector('#monthStats .backhead h2');if(h)h.textContent='Stats · '+monthName(m)}$('monthBudget').value=ownBudget(m)?data.budgets[m]:'';$('monthBudget').placeholder=data.budget?fmt(data.budget):'No budget';$('budgetName').textContent='Budget for this month · '+(budgetFor(m)?money(budgetFor(m)):'none');$('budgetHint').textContent=data.budget?'Leave blank for your usual '+money(data.budget)+', or enter 0 for none.':'Your usual budget is in Settings.';calLoad(m);if(incMonth!==m){incMonth=m;$('budgetMore').open=$('daysMore').open=false}$('incErr').textContent='';
  $('incSum').replaceChildren(...(show?[...(sal?[['Salary','+ '+money(sal),'in']]:[]),...extraRows(m).map(x=>[x.note||'Other money received','+ '+money(x.amt),'in']),['Spent',(total<0?'+ ':'− ')+money(Math.abs(total)),total<0?'in':'out'],inc-total<-0.005?['Overspent','− '+money(total-inc),'sum over']:['Savings',money(inc-total),'sum']]:[]).map(([a,b,c])=>{const l=el('div',null,'line '+c);l.style.paddingLeft=0;l.append(el('span',a),el('span',b));return l}))}
 // A salary runs on from its month. When it changes, a later month up to now that has a salary and something logged keeps what it had;
 // an empty month before one of those follows the change; months after the last of them run on from it, so a new month copies the most recent one.
@@ -736,10 +772,11 @@ $('incForm').onsubmit=e=>{e.preventDefault();const sal=num($('salary').value),ro
  if(!(sal>=0&&sal<Infinity&&rows.every(x=>x.amt>=0&&x.amt<Infinity))){$('incErr').textContent='Enter amounts as numbers, or leave them blank.';return}
  const noAmt=rows.find(x=>x.note&&!x.amt);if(noAmt){$('incErr').textContent='Enter an amount for “'+noAmt.note+'”.';noAmt.d.children[0].focus();return}
  const bt=$('monthBudget').value.trim(),bv=num(bt);if(bt&&!(bv>=0&&bv<Infinity)){$('incErr').textContent='Enter the budget as a number, or leave it blank.';$('budgetMore').open=true;$('monthBudget').focus();return}
+ if(calDirty){if(calOff.size)(data.awayDays??={})[month]=[...calOff].sort((a,b)=>a-b);else if(data.awayDays)delete data.awayDays[month];if(data.homeDays)delete data.homeDays[month]}
  if(bt)(data.budgets??={})[month]=bv;else if(data.budgets)delete data.budgets[month];
  const kept=sal!==salaryFor(month)?setSalary(month,sal):0;
  data.extraList??={};if(extra){data.extraInc[month]=extra;data.extraList[month]=rows.filter(x=>x.amt).map(({amt,note})=>({amt,note}))}else{delete data.extraInc[month];delete data.extraList[month]}
- document.activeElement.blur();$('budgetMore').open=false;store();render();toast(kept?'Saved. '+plural(kept,'later month')+' kept '+(kept>1?'their':'its')+' salary':'Saved')};
+ document.activeElement.blur();$('budgetMore').open=$('daysMore').open=false;store();render();toast(kept?'Saved. '+plural(kept,'later month')+' kept '+(kept>1?'their':'its')+' salary':'Saved')};
 // past months under one heading per year; tap a year to close or open it (remembered on this device)
 const byYear=ms=>{const by=new Map();ms.forEach(m=>{const y=m.slice(0,4);by.has(y)||by.set(y,[]);by.get(y).push(m)});return [...by]};
 const SHUTKEY='home-trial-years-closed';let shutYears=new Set();try{shutYears=new Set(JSON.parse(localStorage.getItem(SHUTKEY))||[])}catch(e){}
@@ -1024,9 +1061,12 @@ const sel=new Set();
 function stopSelect(){selecting=false;changing='';sel.clear();armed=false}
 // the last change or delete can be taken back until something else is saved
 function takeBack(){const {xs,old,key,text}=undo;if(old)old.forEach(([x,v])=>x[key]=v);else data.items.push(...xs.filter(x=>!data.items.some(y=>y.id===x.id)));undo=null;stopSelect();store();render();toast(text)}
+function clearChecks(xs){const on=xs.filter(x=>x.check),n=on.length,what=n===1?'1 entry':n+' entries';if(!n)return;undo={key:'check',old:on.map(x=>[x,true]),label:'Cleared the check on '+what,text:'Checks put back'};on.forEach(x=>delete x.check);ckIn='';ckSel.clear();stopSelect();store();render();paint();toast('Cleared '+what)}
+// selecting inside a "to check" box: which box, and which entries
+let ckIn='';const ckSel=new Set();
 function barUI(){
  const xs=data.items.filter(y=>sel.has(y.id)),n=xs.length,count=n===1?'1 entry':n+' entries';
- $('bar').hidden=!(view==='month'&&(selecting||undo))||!$('sheet').hidden;document.body.classList.toggle('undoing',!selecting);
+ $('bar').hidden=!(view==='month'&&(selecting||undo)||undo?.key==='check'&&screen==='main')||!$('sheet').hidden;document.body.classList.toggle('undoing',!selecting);
  $('selBtn').hidden=selecting||!monthRows(month).length;
  $('barHint').textContent=!selecting?'':!n?'Tap one or more entries.':changing==='pick'?'Change what for '+count+'?':changing?'Change '+count+' to which '+{cat:'category',pay:'payment method'}[changing]+'?':count+' selected';
  $('barBtns').replaceChildren();$('barBtns').className='row';$('barMain').hidden=!selecting;
@@ -1041,6 +1081,7 @@ function barUI(){
   if(changing==='pay')pays().forEach(k=>btn(k,()=>apply('pay',k)));
   btn('‹ Back',()=>step(changing==='pick'?'':'pick'),'back-link');return}
  if(n===1)btn('Edit',()=>{stopSelect();render();editEntry(xs[0])});else btn('Change',()=>{changing='pick';armed=false;barUI()});
+ if(checksOn&&xs.some(x=>x.check))btn('Clear check',()=>clearChecks(xs));
  btn(armed?'Tap to confirm':'Delete',()=>{if(!armed){armed=true;barUI();return}data.items=data.items.filter(y=>!sel.has(y.id));undo={xs,label:'Deleted '+count,text:'Put back'};stopSelect();store();render();toast('Deleted '+count)},'bad')}
 $('editMode').onclick=()=>{stopSelect();render()};
 $('selBtn').onclick=()=>{selecting=true;undo=null;render()};
@@ -1315,7 +1356,7 @@ function renderHome(){
   if(tag)left.append(el('small',tag));
   left.append(el('b',monthName(m)));
   const notes=[tag==='This month'&&mb?(budget<-0.005?fmt(-budget)+' over budget':fmt(budget)+' left of '+fmt(mb)):plural(new Set(f.rows.map(r=>r.x.id)).size,'expense')];if(s!==null&&m<now)notes.push(s<-0.005?'over by '+fmt(-s):'saved '+fmt(s));left.append(el('small',notes.join(' · ')));
-  right.append(el('strong',money(f.total)),el('small',f.avg===null?'booked so far':fmt(f.avg)+' a day'));c.append(left,right);
+  right.append(el('strong',money(f.total)),el('small',f.avg===null?(m<=thisMonth()&&f.days===0?'away all month':'booked so far'):fmt(f.avg)+' a day'));c.append(left,right);
   if(!tag){const bar=el('span',null,'tbar'),fill=el('i');fill.style.width=Math.max(f.total,0)/max*100+'%';bar.append(fill);c.append(bar)}
   c.onclick=()=>openMonth(m);return c};
  const mix=el('button',null,data.travel?'on':null);mix.id='mixCard';mix.type='button';mix.onclick=()=>{if(data.travel)yearPick=year;toMix()};
@@ -1325,7 +1366,18 @@ function renderHome(){
 // entries marked to check, newest first: all of them on the home page, one month's inside it; tap one to edit it
 function checkBox(id,items){const box=$(id),due=checksOn?items.filter(x=>x.check).sort((a,b)=>b.date.localeCompare(a.date)):[];
  box.hidden=!due.length||(id==='monthChecks'&&screen!=='main');box.firstElementChild.textContent='⚠️ '+due.length+' to check';
- box.lastElementChild.replaceChildren(...due.map(x=>{const b=hitRow(x);b.onclick=()=>{if(selecting){stopSelect();render()}editEntry(x)};return b}))}
+ if(box.hidden&&ckIn===id)ckIn='';const on=ckIn===id,again=()=>checkBox(id,items);if(on)[...ckSel].forEach(k=>due.some(x=>x.id===k)||ckSel.delete(k));
+ const btn=(t,act,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=act;return b},start=x=>{if(selecting){stopSelect();render()}ckIn=id;ckSel.clear();if(x)ckSel.add(x.id);again()},top=el('div',null,'ckbar'),all=due.length>0&&due.every(x=>ckSel.has(x.id));
+ if(on){const c=btn(ckSel.size?'Clear check ('+ckSel.size+')':'Clear check',()=>clearChecks(due.filter(x=>ckSel.has(x.id))),'ckgo');c.disabled=!ckSel.size;top.append(btn(all?'Select none':'Select all',()=>{ckSel.clear();if(!all)due.forEach(x=>ckSel.add(x.id));again()}),btn('Done',()=>{ckIn='';ckSel.clear();again()}),c)}
+ else top.append(btn('Select',()=>start()));
+ box.lastElementChild.replaceChildren(...(due.length?[top]:[]),...due.map(x=>{const b=hitRow(x);let t=0,held=false,at;
+  if(on){const y=ckSel.has(x.id);b.classList.toggle('sel',y);b.setAttribute('aria-pressed',y)}
+  b.onclick=()=>{if(held){held=false;return}if(on){ckSel.has(x.id)?ckSel.delete(x.id):ckSel.add(x.id);again();return}if(selecting){stopSelect();render()}editEntry(x)};
+  // press and hold starts selecting here too
+  const off=()=>clearTimeout(t);b.onpointerdown=e=>{if(on||!e.isPrimary||e.button)return;held=false;at=[e.clientX,e.clientY];off();t=setTimeout(()=>{held=true;navigator.vibrate?.(15);ckIn=id;ckSel.clear();ckSel.add(x.id);ckHeld=true;again()},500)};
+  b.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)off()};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault();return b}))}
+// letting go after a hold is not a tap on the redrawn row
+let ckHeld=false;document.addEventListener('pointerdown',()=>{ckHeld=false},true);document.addEventListener('click',e=>{if(ckHeld){ckHeld=false;e.stopPropagation();e.preventDefault()}},true);
 
 /* one month */
 function render(){
@@ -1364,7 +1416,7 @@ function tipOpen(btn,text){const tip=$('stats');tipFor=btn;tip.hidden=!btn;Objec
  const box=tip.offsetParent.getBoundingClientRect(),i=btn.getBoundingClientRect(),w=tip.offsetWidth,mid=i.left+i.width/2-box.left,left=Math.max(0,Math.min(mid-w/2,box.width-w));
  tip.style.left=left+'px';tip.style.top=(i.top-box.top-tip.offsetHeight-6)+'px';tip.style.setProperty('--tip',(mid-left)+'px')}
 const dayText=()=>'Today, '+new Date(today()+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
-const TIPS={dayInfo:dayText,avgInfo:()=>'Average is the spend per day so far this month. It leaves out items excluded from daily metrics.',budgetInfo:()=>'Budget for this month: '+money(budgetFor(month))+'. Tap the amount to change it.',salaryInfo:()=>'A new salary carries on to later months, except those you have already logged.',extraInfo:()=>'Such as a bonus, a gift or something you sold. It counts for this month only.'};
+const TIPS={dayInfo:dayText,avgInfo:()=>'Average is the spend per day so far this month. It leaves out items excluded from daily metrics.'+(homeDays(month)===null?'':' It uses '+plural(figures(month).days,'day')+' in Singapore.')+' Tap the amount to set your days in Singapore.',budgetInfo:()=>'Budget for this month: '+money(budgetFor(month))+'. Tap the amount to change it.',salaryInfo:()=>'A new salary carries on to later months, except those you have already logged.',extraInfo:()=>'Such as a bonus, a gift or something you sold. It counts for this month only.'};
 Object.keys(TIPS).forEach(id=>{const b=$(id),show=()=>tipOpen(b,TIPS[id]());
  b.onclick=()=>tipFor===b?tipOpen(null):show();
  // a mouse can simply hover; touch uses the tap above
@@ -1391,7 +1443,9 @@ function openHit(x){openMonth(x.date.slice(0,7));selecting=true;sel.add(x.id);re
 $('q').oninput=search;
 
 /* sheets and pages */
-function openSheet(){$('checkLab').hidden=!checksOn;$('formEdit').hidden=!skipCats;$('sheet').hidden=false;$('bar').hidden=true;document.body.style.overflow='hidden';$('more').open=$('extra').checked||$('refund').checked;$('sheet').scrollTop=0}
+function fitAmt(){const a=$('amt');if($('sheet').hidden)return;let n=matchMedia('(max-width:600px) and (min-height:780px)').matches?56:48;a.style.setProperty('font-size',n+'px','important');while(n>22&&a.scrollWidth>a.clientWidth){n-=2;a.style.setProperty('font-size',n+'px','important')}}
+$('amt').addEventListener('input',fitAmt);window.addEventListener('resize',fitAmt);
+function openSheet(){queueMicrotask(fitAmt);$('checkLab').hidden=!checksOn;$('formEdit').hidden=!skipCats;$('sheet').hidden=false;$('bar').hidden=true;document.body.style.overflow='hidden';$('more').open=$('extra').checked||$('refund').checked;$('sheet').scrollTop=0}
 function closeSheet(){$('sheet').hidden=true;barUI();document.body.style.overflow=''}
 // a new entry starts with the category, then the rest
 function drawGrid(){if($('catPage').hidden)return;$('catGrid').replaceChildren(...pickable().filter(c=>c!=='Uncategorised').map(c=>{const b=el('button');b.type='button';b.append(el('span',look(c)[0]),c);b.onclick=()=>toForm(c);return b}))}
@@ -1423,7 +1477,7 @@ $('payAdd').onclick=()=>{const n=$('payName').value.trim();if(!n){$('payErr').te
  $('splashOn').checked=read('home-trial-splash')!=='0';$('splashOn').onchange=()=>keep('home-trial-splash',$('splashOn').checked?'1':'0');
  $('checksOn').checked=checksOn;$('checksOn').onchange=()=>{checksOn=$('checksOn').checked;keep('home-trial-checks',checksOn?'1':'0');render()}}
 $('budget').onchange=()=>{const v=num($('budget').value);if(!(v>=0&&v<Infinity)){$('budget').value=data.budget||'';toast('Enter the budget as a number');return}const kept=setBudget(v);store();render();toast(kept?'Saved. Past months kept their budget':'Saved')};
-{const t=$('budgetLeft'),f=e=>{if(e?.target.closest('.info'))return;$('savings').open=$('budgetMore').open=true;$('monthBudget').scrollIntoView({block:'center'});$('monthBudget').focus({preventScroll:true})};t.tabIndex=0;t.setAttribute('role','button');$('budgetTile').onclick=f;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+{const t=$('budgetLeft'),f=e=>{if(e?.target.closest('.info'))return;$('savings').open=$('budgetMore').open=true;$('monthBudget').scrollIntoView({block:'center'});$('monthBudget').focus({preventScroll:true})};t.tabIndex=0;t.setAttribute('role','button');$('budgetTile').onclick=f;{const a=$('tAvg'),g=()=>{$('savings').open=$('daysMore').open=true;$('daysMore').scrollIntoView({block:'center'})};a.tabIndex=0;a.setAttribute('role','button');a.style.cursor='pointer';a.onclick=g;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g()}}}t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
 payList();
 function closePick(){if($('newCatBox').parentNode===$('catEdit')){closeCats();catBoxHome.before($('newCatBox'));catUI()}$('catPage').hidden=true;document.body.style.overflow=''}
 function toForm(c){closePick();if(c){$('cat').value=c;lastCat=c;catFace()}openSheet()}
@@ -1436,7 +1490,7 @@ $('close').onclick=()=>{resetForm();closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(tipFor)tipOpen(null);else if(!$('catPage').hidden)closePick();else if(!$('orderPage').hidden)$('orderDone').onclick();else if(!$('lookPage').hidden)$('lookDone').onclick();else if(!$('sheet').hidden)$('close').onclick()});
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;let v=$('amt').value.replace(/,/g,'');
  if(k==='del')v=v.slice(0,-1);else if(k==='.'){if(!v.includes('.'))v=(v||'0')+'.'}else if(v==='0')v=k;else if(!/\.\d\d$/.test(v)&&v.length<12)v+=k;
- $('amt').value=v;$('err').textContent='';spreadUI()};
+ $('amt').value=v;fitAmt();$('err').textContent='';spreadUI()};
 // tap to change the number of days by one; hold to keep going
 const stepDays=by=>{$('days').value=Math.min(731,Math.max(2,(dayCount()||2)+by));$('err').textContent='';spreadUI()};
 [['daysLess',-1],['daysMore',1]].forEach(([id,by])=>{const b=$(id);let wait,run,held=false;
@@ -1476,6 +1530,8 @@ $('restoreGo').onclick=()=>{const d=backupData,empty=!data.items.length,by=(a,b)
  if(empty){['order','gone','hidden','pays','defPay','catEdit','payIcons'].forEach(k=>{if(d[k]!==undefined)data[k]=d[k]})}
  else{const paidWith=new Set(d.items.map(x=>x.pay));(Array.isArray(d.pays)?d.pays:[]).forEach(p=>{if(paidWith.has(p)&&!pays().includes(p))data.pays=[...pays(),p]});data.catEdit={...d.catEdit,...data.catEdit};data.payIcons={...d.payIcons,...data.payIcons}}
  for(const k in d.salaryAuto||{})if(d.salary&&k in d.salary&&!(k in data.salary))(data.salaryAuto??={})[k]=1;
+ if(d.awayDays&&typeof d.awayDays==='object')data.awayDays={...d.awayDays,...data.awayDays};
+ if(d.homeDays&&typeof d.homeDays==='object')data.homeDays={...d.homeDays,...data.homeDays};
  data.salary={...d.salary,...data.salary};{const l={...data.extraList};for(const m in d.extraInc||{})if(!(m in data.extraInc)&&Array.isArray(d.extraList?.[m]))l[m]=d.extraList[m].filter(x=>x&&x.amt>0).map(x=>({amt:+x.amt,note:String(x.note||'')}));data.extraList=l}data.extraInc={...d.extraInc,...data.extraInc};data.items=by(data.items,d.items);data.repeats=by(data.repeats,d.repeats);data.budget||=d.budget||0;if(d.budgets)data.budgets={...d.budgets,...data.budgets};data.rates={...d.rates,...data.rates};data.cash={...d.cash,...data.cash};
  data.cats=[...new Set([...(data.cats||[]),...(d.cats||[])])];data.catStyle={...d.catStyle,...data.catStyle};
  if(!data.travel&&d.travel&&isTravel(d.travel)){const n=readTravel(d.travel);data.travel={at:DATE.test(d.travel.at)?d.travel.at:today(),trips:n.trips,look:{...n.look,...d.travel.look},rates:{...d.travel.rates},pairs:{...d.travel.pairs}}}
