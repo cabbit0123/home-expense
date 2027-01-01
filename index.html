@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('installed')</script>
 <script>if(/iP(hone|ad|od)/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
-<title>Home Expense Trial</title>
+<title>Home Expense</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Home Trial">
+<meta name="apple-mobile-web-app-title" content="Home Expense">
 <meta name="claude:search" content="A home expense tracker with a card for each month, a monthly budget, repeating bills, income and savings, and category totals. It can also load a backup from a travel expense tracker, to show home and travel spending together by month, year and category. Phone-first, with a blue header, a city skyline and yellow buttons.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@300;400;600&display=swap">
 <style>
@@ -416,6 +416,8 @@ h2.noted{position:relative}h2.noted .info{padding:6px;margin:-6px 0 -6px 2px;fon
 .mtable tr.two td{vertical-align:baseline;padding-top:7px;padding-bottom:6px;line-height:1.3}html body .mtable tr.two td button{padding:0;line-height:inherit;font-size:inherit}.mtable tr.two td.bud small{margin-top:1px;line-height:1.25}
 html body h2 .budBtn{float:right;margin:-5px 0 0 10px;padding:0 11px;height:28px;min-height:0;border:1px solid var(--line);border-radius:14px;background:none;color:var(--acc);font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:0}
 html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}html body :is(#lookTitle,#orderTitle){margin:0;font-size:16px}html body :is(#lookPage,#orderPage) .backtop button{width:38px;height:38px;min-height:0;padding:0;font-size:16px;border-radius:10px}
+#sheet .foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){#sheet .inner{min-height:100%;display:flex;flex-direction:column}#sheet #add{flex:1 0 auto;display:flex;flex-direction:column}#sheet #add>.lower{margin-top:auto}html body #sheet .pad button{min-height:44px;min-height:clamp(44px,6.8dvh,60px);font-size:22px}}
 </style>
 </head>
 <body>
@@ -429,7 +431,7 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
 </script>
 
 <main>
-<h1>Home Expense <span class="trialtag">Trial</span> <span class="flight" aria-hidden="true"><i></i><svg viewBox="0 0 90 60" width="54" height="36" fill="currentColor" style="flex:none;margin:-3px 0"><path class="wing back" d="M46 32 Q40 10 18 4 Q28 24 34 34Z" opacity=".75"/><path d="M6 32 L27 30.5 Q42 26 60 31 Q64 22 73 24 Q79 26 80 30 L89 33 L79 36 Q70 46 52 44 Q38 43 28 37.5 L7 40 L14 36Z"/><path class="wing" d="M56 34 Q52 8 26 0 Q34 24 42 37Z"/><circle cx="73" cy="29" r="1.8" fill="var(--head,var(--bg))"/></svg></span></h1>
+<h1>Home Expense <span class="flight" aria-hidden="true"><i></i><svg viewBox="0 0 90 60" width="54" height="36" fill="currentColor" style="flex:none;margin:-3px 0"><path class="wing back" d="M46 32 Q40 10 18 4 Q28 24 34 34Z" opacity=".75"/><path d="M6 32 L27 30.5 Q42 26 60 31 Q64 22 73 24 Q79 26 80 30 L89 33 L79 36 Q70 46 52 44 Q38 43 28 37.5 L7 40 L14 36Z"/><path class="wing" d="M56 34 Q52 8 26 0 Q34 24 42 37Z"/><circle cx="73" cy="29" r="1.8" fill="var(--head,var(--bg))"/></svg></span></h1>
 <div id="homeView">
  <div id="homeSum" hidden></div>
  <div id="homeBody">
@@ -492,7 +494,7 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
 </div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden><div class="inner">
  <div class="top"><h2 id="formTitle">Add expense</h2><button type="button" id="close" aria-label="Cancel">✕</button></div>
- <form id="add">
+ <form id="add"><div class="upper">
   <div class="amount"><div class="curbox"><input id="curFind" aria-label="Currency" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-controls="curList" aria-expanded="false"><select id="cur" tabindex="-1" aria-hidden="true"></select></div><input id="amt" inputmode="none" placeholder="0" aria-label="Amount" autocomplete="off"></div>
   <div id="curList" role="listbox" hidden></div>
   <div id="rateLine" class="mut ratehead" hidden><span id="rateText"></span><button type="button" class="redo" aria-label="Get the latest rate" data-tip="Get the latest daily rate from exchangerate-api.com. For cash, goes back to your cash rate if you saved one.">↻</button><button type="button" id="rateChange">Edit rate</button></div>
@@ -521,10 +523,11 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
    <div id="ownBox" hidden><label>Tap a category to edit, hide or remove</label><div class="chips" id="ownCats"></div></div>
    <div id="hidBox" hidden><label>Hidden: tap one to bring it back</label><div class="chips" id="hidCats"></div></div>
    <label class="hang" style="color:var(--ink);font-size:13px;margin-top:14px"><input type="checkbox" id="skipCat2">Skip the category screen when adding an expense</label></div>
+  <details id="more"><summary>Advanced Options</summary><label><input type="checkbox" id="extra">Exclude from daily metrics</label><label><input type="checkbox" id="refund">Refund or money back</label></details>
+  </div><div class="lower">
   <div class="pad" id="pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k=".">.</button><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Backspace">⌫</button></div>
   <label id="payLabel" class="quiet">Paid by</label><input type="hidden" id="pay"><div class="pays" id="payBtns" role="group" aria-labelledby="payLabel"></div>
-  <details id="more"><summary>Advanced Options</summary><label><input type="checkbox" id="extra">Exclude from daily metrics</label><label><input type="checkbox" id="refund">Refund or money back</label></details>
-  <div class="foot"><div class="bad" id="err" role="alert"></div><button class="main" id="save">Save</button></div>
+  </div><div class="foot"><div class="bad" id="err" role="alert"></div><button class="main" id="save">Save</button></div>
  </form>
 </div></div>
 <div id="bar" hidden><div class="inner">
@@ -571,7 +574,7 @@ html body :is(#lookPage,#orderPage) .backtop{display:flex;flex-direction:row;ali
  </details>
  <details id="expBox">
  <summary>Export and backup</summary>
- <p class="mut">Entries are stored only in this browser, so back up now and then. Back up always saves everything. This trial keeps its entries apart from your current Home Expense app.</p>
+ <p class="mut">Entries are stored only in this browser, so back up now and then. Back up always saves everything.</p>
  <label for="expTrip" id="expLabel" class="setname">What to export as CSV</label><select id="expTrip"></select>
  <div class="row" style="margin-top:10px"><button id="csv">Export CSV</button><button id="backup">Back up</button></div>
  <label for="restore" id="restoreLabel" class="setname">Restore from a Home Expense backup file</label><input type="file" id="restore" accept=".json">
@@ -886,7 +889,7 @@ function payPick(p){const before=$('pay').value;payUI(p);const t=trip(),c=$('cur
   spreadUI()}
 const payIcon=p=>data.payIcons&&Object.hasOwn(data.payIcons,p)?data.payIcons[p]:Object.hasOwn(PAYICON,p)?PAYICON[p][0]:'💠';
 function payList(){
- $('payBtns').replaceChildren(...pays().map(p=>{const b=el('button');b.type='button';b.value=p;b.setAttribute('aria-label',p);b.setAttribute('aria-pressed',p===$('pay').value);b.append(el('span',payIcon(p)),Object.hasOwn(PAYICON,p)?PAYICON[p][1]:p);b.onclick=()=>payPick(p);return b}));
+ $('payBtns').replaceChildren(...pays().map(p=>{const b=el('button');b.type='button';b.value=p;b.setAttribute('aria-label',p);b.setAttribute('aria-pressed',p===$('pay').value);b.append(el('span',payIcon(p)),Object.hasOwn(PAYICON,p)?PAYICON[p][1]:p);b.onclick=()=>payPick(p===$('pay').value?'':p);return b}));
  $('defPay').replaceChildren(...pays().map(p=>new Option(p,p)));$('defPay').value=defPay()}
 $('defPay').onchange=()=>{data.defPay=$('defPay').value;store();toast('Saved')};
 // which rate fills in: your cash rate when paying cash, otherwise the day's rate, otherwise the last one used
@@ -943,8 +946,9 @@ function spreadUI(){const on=$('spread').checked,t=trip(),a=num($('amt').value),
 function refundUI(){$('save').textContent=$('refund').checked?'Save refund':'Save'}
 function detailsUI(open=!!$('details').value){$('details').hidden=!open;$('addDetails').setAttribute('aria-expanded',open);$('addDetails').classList.toggle('has',!!$('details').value)}
 function repeatUI(){$('repeatBox').hidden=!$('repeat').checked}
-function resetForm(){editing=null;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
-function editEntry(x){editing=x.id;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
+let checkByHand=false;$('toCheck').addEventListener('change',()=>{checkByHand=true});
+function resetForm(){editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
+function editEntry(x){editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
 $('repeat').onchange=()=>{if($('repeat').checked){$('spread').checked=false;spreadUI()}repeatUI()};
 $('spread').onchange=()=>{if($('spread').checked){$('repeat').checked=false;repeatUI()}spreadUI()};
 $('curFind').onfocus=$('curFind').onclick=()=>{if(!$('curList').hidden)return;$('curFind').placeholder=$('curFind').value;$('curFind').value='';curList(true)};
@@ -973,7 +977,7 @@ $('add').onsubmit=e=>{e.preventDefault();const cur=$('cur').value,amt=num($('amt
  if($('cat').value===NEW){$('err').textContent='Add the new category first, or pick another.';return}
  const item={id:editing||uid(),amt,cur,rate,cat:$('cat').value,pay:$('pay').value,date:$('date').value,note:$('note').value.trim(),extra:$('extra').checked};
  if($('refund').checked)item.refund=true;
- if($('toCheck').checked||!amt)item.check=true;
+ if($('toCheck').checked||!amt&&!checkByHand&&!(old&&!old.amt&&!old.check))item.check=true;
  if($('details').value.trim())item.details=$('details').value.trim();
  if($('spread').checked){const n=dayCount();
   if(!n){$('err').textContent='Enter 2 or more days.';return}
@@ -1459,7 +1463,7 @@ $('csv').onclick=()=>{const pick=$('expTrip').value,yes=v=>v?'yes':'no';
  if(pick==='both'){const nm=mixCat();save('home-and-travel.csv',[['From','Trip','Month','Date','Category','Paid by','Title','Amount','Currency','In SGD','Refund'],...perMonth([...homeRows(),...travRows()]).map(r=>[r.t?'Travel':'Home',r.t?.name||'',r.m,r.w.date,nm(r.w.cat),r.w.pay||'',r.w.note||'',r.amt.toFixed(2),r.w.cur,r.v.toFixed(2),yes(r.w.refund)])].map(r=>r.map(cell).join(',')).join('\n'));return}
  save('home-expense-'+(pick||'all-months')+'.csv',[['Month','Date','Category','Paid by','Title','Details','Amount','Currency','Foreign per 1 SGD','In SGD','Excluded from daily metrics','Spread to','Refund','To check'],
   ...perMonth(homeRows()).filter(r=>!pick||r.m===pick).map(({w:x,m,amt,v})=>[m,x.date,x.cat,x.pay||'',x.note||'',x.details||'',amt.toFixed(2),x.cur,shown(x.rate),v.toFixed(2),yes(x.extra),x.end||'',yes(x.refund),yes(x.check)])].map(r=>r.map(cell).join(',')).join('\n'))};
-$('backup').onclick=()=>save('home-expense-trial-backup.json',JSON.stringify(data));
+$('backup').onclick=()=>save('home-expense-backup.json',JSON.stringify(data));
 let backupData=null;
 function endRestore(){backupData=null;$('restoreBox').hidden=true;$('restore').value=''}
 $('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(isTravel(d))throw 'travel';if(!valid(d))throw 0;backupData=migrate(d);
