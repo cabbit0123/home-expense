@@ -465,6 +465,10 @@ html body .chips.curpick{display:none}
 html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;margin-top:8px;color:#d0473a;text-decoration-color:#d0473a}#travDrop[hidden]{display:none}
 .mark{display:inline-block;font-style:normal;color:var(--acc);vertical-align:-2px}.mark svg{display:block;height:15px}.mark.bird svg{width:22px}.mark.plane svg{width:16px}
 .mark.plane{color:var(--trav)}
+.mark.bird svg{width:17px;height:12px}.mark.bird svg{margin-bottom:1px}
+.remind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:14px;font-weight:600}.remind>div{flex:0 0 100%}.remind b,.remind span{display:block}.remind span{font-weight:400;font-size:12px;color:var(--mut)}html body .remind button{flex:0 0 auto;width:auto;min-height:0;height:34px;margin:0;padding:0 12px;font-size:13px}html body .remind button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.mtable th small{display:block;font-size:11px;font-weight:400}
+.exprow{display:flex;gap:8px}html body .exprow select{flex:1;min-width:0;width:auto}html body .expboth{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}html body .expboth[hidden]{display:none}html body .expboth input{width:18px;height:18px;min-height:0;margin:0;flex:0 0 auto}.exprow select:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -640,7 +644,9 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
  <details id="expBox">
  <summary>Export and backup</summary>
  <p class="mut">Entries are stored only in this browser, so back up now and then. Back up always saves everything.</p>
- <label for="expTrip" id="expLabel" class="setname">What to export as CSV</label><select id="expTrip"></select>
+ <div class="mut" id="backedLine"></div>
+ <label for="expYear" id="expLabel" class="setname">What to export as CSV</label><div class="row exprow"><select id="expYear" aria-label="Year"></select><select id="expMonth" aria-label="Month"></select></div>
+ <label class="expboth" id="expBothRow" hidden><input type="checkbox" id="expBoth"> Include travel spending</label>
  <div class="row" style="margin-top:10px"><button id="csv">Export CSV</button><button id="backup">Back up</button></div>
  <label for="restore" id="restoreLabel" class="setname">Restore from a Home Expense backup file</label><input type="file" id="restore" accept=".json">
  <div id="restoreBox" hidden><div id="restoreInfo" style="margin-top:8px;font-size:14px"></div>
@@ -1426,7 +1432,7 @@ const inYear=(months,y)=>y==='all'?months:months.filter(m=>m.startsWith(y));
 function yearFigures(y){const months=inYear(usedMonths(),y).filter(m=>monthRows(m).length),n=monthsOver(months,y),past=months.filter(m=>m<=thisMonth());
  return {months,total:months.reduce((s,m)=>s+figures(m).total,0),avg:n?past.reduce((s,m)=>s+figures(m).counted,0)/n:null,n}}
 // rows: [name, cells, what a tap does]; a cell is text or [text, class]
-function table(heads,rows,last){const t=el('table',null,'mtable'),h=el('tr');h.append(...heads.map(x=>el('th',x)));t.append(h);
+function table(heads,rows,last){const t=el('table',null,'mtable'),h=el('tr');h.append(...heads.map(x=>{if(!Array.isArray(x))return el('th',x);const c=el('th',x[0]);c.append(el('small',x[1]));return c}));t.append(h);
  const cells=c=>c.map(v=>{if(!Array.isArray(v))return el('td',v);const d=el('td',v[0],v[1]);if(v[2])d.append(el('small',v[2]));return d});
  rows.forEach(([name,vals,go])=>{const tr=el('tr',null,go?'go':null),td=el('td'),b=el(go?'button':'span',name);if(go){b.type='button';tr.onclick=go}td.append(b);tr.append(td,...cells(vals));if(tr.querySelector('small'))tr.classList.add('two');t.append(tr)});
  if(last){const tr=el('tr',null,'sumrow');tr.append(el('td',last[0]),...cells(last[1]));if(tr.querySelector('small'))tr.classList.add('two');t.append(tr)}return t}
@@ -1494,18 +1500,18 @@ const monthsHome=y=>{const out=[];for(let m=firstEntry();m&&m<=thisMonth();m=nex
 function renderYear(){
  const sums=ms=>[ms.filter(earning).reduce((a,m)=>a+salaryFor(m),0),ms.filter(earning).reduce((a,m)=>a+(data.extraInc[m]||0),0)],payCell=ms=>{const [a,o]=sums(ms);return [a||!o?a?whole(a):'–':'0',o>0?'bud':null,o>0?'+'+whole(o):'']};
  const f=yearFigures(yearPick),hasS=sums(monthsSoFar(yearPick)).some(v=>v>0),box=$('yearStats'),head=el('section'),rows=f.months.flatMap(monthRows),saved=savedIn(monthsSoFar(yearPick)),all=yearPick==='all';
- head.append(el('div',all?'Total for all time':'Total in '+yearPick,'mut'),el('div',money(f.total),'alltotal'),el('div','Average '+(f.avg===null?'–':money(f.avg)+' a month'),'mut'));
- const pd=yearPerDay(yearPick);if(pd&&rows.length)head.append(el('div','Average '+money(pd.avg)+' a day · '+plural(pd.days,'day')+' '+atHome(),'mut'));
- if(saved!==null)head.append(el('div','Savings '+money(saved),'mut'));
+ head.append(el('div',all?'Total for all time':'Total in '+yearPick,'mut'),el('div',money(round0(f.total)),'alltotal'),el('div','Average '+(f.avg===null?'–':money(round0(f.avg))+' a month'),'mut'));
+ const pd=yearPerDay(yearPick);if(pd&&rows.length)head.append(el('div','Average '+money(round0(pd.avg))+' a day · '+plural(pd.days,'day')+' '+atHome(),'mut'));
+ if(saved!==null)head.append(el('div','Savings '+money(round0(saved)),'mut'));
  if(!rows.length&&yearPane!=='Bills'){box.replaceChildren(head,...(data.repeats.length?[tabsFor(['Months','Category','Bills','Highlights'],yearPane,n=>{yearPane=n;renderYear()})]:[]),el('div','Nothing logged yet.','mut'));return}
  if(yearPane==='Payment')yearPane='Months';
  const sec=(title,...kids)=>{const s=el('section'),h=el('h2',title);h.dataset.cur=curName(HOME);s.append(h,...kids);return s};
  const bars=(key,name)=>{const g=sumBy(rows,key),sum=positive(g.map(r=>r[1]));return g.map(([k,v])=>{const d=el('details'),sm=el('summary'),mine=rows.filter(r=>key(r)===k),id='y|'+yearPick+'|'+k;
-  sm.append(...statRow(name(k),mine.length,fmt(v),v,sum));d.append(sm);
+  sm.append(...statRow(name(k),mine.length,fmt(round0(v)),v,sum));d.append(sm);
   if(key===catKey&&subsOf(k).length){const parts=sumBy(mine,r=>subOf(r.x.whole||r.x)||'Not marked');
-   if(parts.some(p=>p[0]!=='Not marked'))parts.forEach(([n,v2])=>{const l=el('div',null,'line subline');l.append(el('span',n),el('span',fmt(v2)+' · '+share(v2,sum)));d.append(l)});
+   if(parts.some(p=>p[0]!=='Not marked'))parts.forEach(([n,v2])=>{const l=el('div',null,'line subline');l.append(el('span',n),el('span',fmt(round0(v2))+' · '+share(v2,sum)));d.append(l)});
    if(unsorted(k).length){const b=el('button','Sort past entries ›','sortlink');b.type='button';b.onclick=()=>openSort(k);d.append(b)}}
-  sumBy(mine,r=>r.x.date.slice(0,all?4:7)).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([m,n])=>{const l=el('div',null,'line');l.append(el('span',all?m:monthName(m)),el('span',fmt(n)));d.append(l)});
+  sumBy(mine,r=>r.x.date.slice(0,all?4:7)).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([m,n])=>{const l=el('div',null,'line');l.append(el('span',all?m:monthName(m)),el('span',fmt(round0(n))));d.append(l)});
   d.open=opened.has(id);d.ontoggle=()=>d.open?opened.add(id):opened.delete(id);return d})};
  let pane;
  if(yearPane==='Category')pane=sec('By category',...bars(catKey,catName));
@@ -1517,7 +1523,7 @@ function renderYear(){
   if(day[1]>0)out.push(line('Highest day: '+nice(day[0]),fmt(day[1])));
   if(mon[1]>0)out.push(line('Highest month: '+monthName(mon[0]),fmt(mon[1])));
   pane=sec('Highlights',...out)}
- else if(all)pane=sec('By year',table(['Year',...(hasS?['Salary']:[]),'Spent','A month','Savings','Days'],[...new Set([...f.months,...monthsSoFar('all').filter(m=>incomeFor(m)>0)].sort().reverse().map(m=>m.slice(0,4)))].map(y=>{const g=yearFigures(y);return [y,[...(hasS?[payCell(monthsSoFar(y))]:[]),whole(g.total),whole(g.avg),saveCell(savedIn(monthsSoFar(y))),whole(yearAtHome(y))],()=>{yearPick=y;renderStats()}]}),['Total',[...(hasS?[payCell(monthsSoFar('all'))]:[]),whole(f.total),whole(f.avg),saveCell(saved),whole([...new Set(monthsHome('all').map(m=>m.slice(0,4)))].reduce((a,y)=>a+yearAtHome(y),0))]]));
+ else if(all)pane=sec('By year',table(['Year',...(hasS?['Salary']:[]),['Spent','a month'],'Savings','Days'],[...new Set([...f.months,...monthsSoFar('all').filter(m=>incomeFor(m)>0)].sort().reverse().map(m=>m.slice(0,4)))].map(y=>{const g=yearFigures(y);return [y,[...(hasS?[payCell(monthsSoFar(y))]:[]),[whole(g.total),'bud',g.avg===null?'':whole(g.avg)],saveCell(savedIn(monthsSoFar(y))),whole(yearAtHome(y))],()=>{yearPick=y;renderStats()}]}),['Total',[...(hasS?[payCell(monthsSoFar('all'))]:[]),[whole(f.total),'bud',f.avg===null?'':whole(f.avg)],saveCell(saved),whole([...new Set(monthsHome('all').map(m=>m.slice(0,4)))].reduce((a,y)=>a+yearAtHome(y),0))]]));
  else{// months with a salary but no spending are listed too, so every column adds up to its total
   const list=[...new Set([...monthsHome(yearPick),...f.months,...monthsSoFar(yearPick).filter(m=>incomeFor(m)>0)])].sort().reverse(),canB=list.some(budgetFor),hasB=canB&&budgetOn(),odd=hasB&&list.some(m=>{const g=figures(m);return budgetFor(m)&&Math.abs(g.total-g.counted)>0.005});
   // same sum as "Budget left" on the month's own page
@@ -1587,11 +1593,11 @@ function renderMix(){
   out.push(sec('See home and travel spending together',ol,btn('Choose Travel backup',pickTravel,'main'),...problem(),el('div','The file is only read, on this device. Your travel entries stay in Travel Expense and are never changed.','fine')));box.replaceChildren(...out);return}
  const months=[...new Set([thisMonth(),...partsOf().keys(),...travRows().map(r=>r.x.date.slice(0,7))])];yearsFor(months);
  const all=yearPick==='all',f=mixFigures(yearPick),n=monthsOver(f.months,yearPick),past=f.byMonth.filter(b=>b.m<=thisMonth()).reduce((s,b)=>s+b.all,0);
- const head=sec(null,el('div','Home + Travel '+(all?'for all time':'in '+yearPick),'mut'),el('div',money(f.all),'alltotal')),split=el('div',null,'split'),pos=positive([f.h,f.t]);
+ const head=sec(null,el('div','Home + Travel '+(all?'for all time':'in '+yearPick),'mut'),el('div',money(round0(f.all)),'alltotal')),split=el('div',null,'split'),pos=positive([f.h,f.t]);
  const bar=(h,t)=>{const s=el('div',null,'split'),p=positive([h,t]);[h,t].forEach(v=>{const i=el('i');i.style.width=(p?Math.max(v,0)/p*100:0)+'%';s.append(i)});return s};
- const key=(name,v,cls)=>{const d=el('div',null,'key '+cls);d.append(el('span',name),el('b',money(v)+' · '+share(v,pos)));return d};
+ const key=(name,v,cls)=>{const d=el('div',null,'key '+cls);d.append(el('span',name),el('b',money(round0(v))+' · '+share(v,pos)));return d};
  const top=bar(f.h,f.t);top.style.marginTop='8px';head.append(top,key('Home',f.h,'ho'),key('Travel',f.t,'tr'));
- const facts=[];if(n)facts.push('Average '+money(past/n)+' a month');if(f.saved!==null)facts.push(f.saved<-0.005?'Overspent by '+money(-f.saved):'Savings '+money(f.saved));
+ const facts=[];if(n)facts.push('Average '+money(round0(past/n))+' a month');if(f.saved!==null)facts.push(f.saved<-0.005?'Overspent by '+money(round0(-f.saved)):'Savings '+money(round0(f.saved)));
  facts.forEach((t,i)=>{const d=el('div',t,'mut');if(!i)d.style.marginTop='8px';head.append(d)});
  const hm=[...added(),...partsOf().keys()].sort()[0],tm=travRows().map(r=>r.x.date.slice(0,7)).sort()[0];
  
@@ -1611,10 +1617,10 @@ function renderMix(){
  let pane;
  // each group opens to the entries behind it, marked home or travel
  const groups=(keyOf,name,extra)=>{const m=new Map();f.rows.forEach(r=>{const k=keyOf(r);m.has(k)||m.set(k,[]);m.get(k).push(r)});const list=[...m].map(([k,l])=>({k,l,...f.of(l)})).sort((a,b)=>b.all-a.all),max=Math.max(...list.map(g=>g.all),1);
-  return list.map(g=>{const d=el('details'),sm=el('summary'),r=el('div',null,'srow'),id='mix|'+yearPick+'|'+mixPane+'|'+g.k,b=bar(g.h,g.t);r.append(el('span',name(g),'sname'),el('span',fmt(g.all),'snum'));b.style.cssText='height:6px;margin-top:5px;background:none;width:'+Math.max(g.all,0)/max*100+'%';
-   sm.append(r,b,el('div',extra?extra(g):'Home '+fmt(g.h)+' · Travel '+fmt(g.t),'spair'));d.append(sm);
+  return list.map(g=>{const d=el('details'),sm=el('summary'),r=el('div',null,'srow'),id='mix|'+yearPick+'|'+mixPane+'|'+g.k,b=bar(g.h,g.t);r.append(el('span',name(g),'sname'),el('span',fmt(round0(g.all))+(mixPane==='Category'?' · '+share(g.all,positive(list.map(x=>x.all))):''),'snum'));b.style.cssText='height:6px;margin-top:5px;background:none;width:'+Math.max(g.all,0)/max*100+'%';
+   sm.append(r,b,el('div',extra?extra(g):'Home '+fmt(round0(g.h))+' · Travel '+fmt(round0(g.t)),'spair'));d.append(sm);
    const fill=()=>{if(d.children.length>1)return;const seen=new Map();g.l.forEach(r=>{const w=r.x.whole||r.x,i=r.src+(r.t?.id||'')+w.id;seen.has(i)?seen.get(i).v+=r.v:seen.set(i,{...r,w,v:r.v})});const rows=[...seen.values()].sort((a,b)=>b.w.date.localeCompare(a.w.date));
-    let shown=0;const more=btn('',()=>add(),'allmore'),add=()=>{more.remove();rows.slice(shown,shown+=50).forEach(r=>{const l=el('div',null,'line');l.append(el('span',(r.src==='home'?'\uE001 ':'\uE002 ')+shortDay(r.w.date)+(all?' '+r.w.date.slice(0,4):'')+' · '+(r.w.note||r.w.cat)+(r.t&&mixPane==='Category'?' ('+r.t.name+')':'')+(r.w.refund?' · refund':'')),el('span',fmt(r.v)));d.append(l)});if(shown<rows.length){more.textContent='Show more ('+(rows.length-shown)+')';d.append(more)}};add()};
+    let shown=0;const more=btn('',()=>add(),'allmore'),add=()=>{more.remove();rows.slice(shown,shown+=50).forEach(r=>{const l=el('div',null,'line');l.append(el('span',(r.src==='home'?'\uE001 ':'\uE002 ')+shortDay(r.w.date)+(all?' '+r.w.date.slice(0,4):'')+' · '+(r.w.note||r.w.cat)+(r.t&&mixPane==='Category'?' ('+r.t.name+')':'')+(r.w.refund?' · refund':'')),el('span',fmt(round0(r.v))));d.append(l)});if(shown<rows.length){more.textContent='Show more ('+(rows.length-shown)+')';d.append(more)}};add()};
    d.open=opened.has(id);if(d.open)fill();d.ontoggle=()=>{if(d.open){opened.add(id);fill()}else opened.delete(id)};return d})};
  if(!f.rows.length)pane=sec(null,el('div','Nothing logged yet.','mut'));
  else if(mixPane==='Category'){const nm=mixCat();pane=sec('By category',...groups(r=>nm(r.x.cat),g=>catName(g.k)));pane.firstChild.dataset.cur=curName(HOME);pane.append(el('div','Categories with the same name in both apps are added together. Tap one to see its entries.','fine'))}
@@ -1648,8 +1654,8 @@ function renderHome(){
   c.onclick=()=>openMonth(m);return c};
  const mix=el('button',null,data.travel?'on':null);mix.id='mixCard';mix.type='button';mix.onclick=()=>{if(data.travel)yearPick=year;toMix()};
  if(data.travel){const g=mixFigures(year),r=el('div',null,'srow');r.append(el('b','\uE001 + \uE002 in '+year),el('b',money(round0(g.all))));mix.append(r,el('small','Home '+fmt(round0(g.h))+' · Travel '+fmt(round0(g.t))+' · travel as of '+shortDay(data.travel.at)))}
- $('trips').replaceChildren(card(now,'This month'),...(data.travel?[mix]:[]),...later.map(m=>card(m,'Coming up')),...(past.length?[el('h2','Past months'),...byYear(past).flatMap(([y,ms])=>yearGroup(y,ms.map(m=>card(m))))]:[]));
- $('trips').append(addMonthUI());
+ $('trips').replaceChildren(card(now,'This month'),...later.map(m=>card(m,'Coming up')),...(past.length?[el('h2','Past months'),...byYear(past).flatMap(([y,ms])=>yearGroup(y,ms.map(m=>card(m))))]:[]));
+ $('trips').append(addMonthUI());remindUI();
  checkBox('checks',data.items)}
 // a month with nothing in it, for instance one spent overseas
 let addingMonth=false;
@@ -1821,20 +1827,38 @@ $('cur').addEventListener('change',spreadUI);
 /* export and backup */
 let dl=null;
 $('csv').hidden=$('backup').hidden=true;
-window.claude?.use?.('downloads').then(d=>{dl=d;$('csv').hidden=$('backup').hidden=!d;if(!d)$('msg').textContent='Downloads are not available in this view.'});
+window.claude?.use?.('downloads').then(d=>{dl=d;$('csv').hidden=$('backup').hidden=!d;remindUI();if(!d)$('msg').textContent='Downloads are not available in this view.'});
 // opened as a plain file, outside Claude: use the browser's own download
 if(!window.claude){dl={save:async({filename,data})=>{const f=new File([data],filename,{type:filename.endsWith('.csv')?'text/csv':'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};$('csv').hidden=$('backup').hidden=false}
-async function save(filename,content){try{await dl.save({filename,data:content});$('msg').textContent='Saved '+filename}catch(e){$('msg').textContent='The file was not saved.'}}
+async function save(filename,content){try{await dl.save({filename,data:content});$('msg').textContent='Saved '+filename;return true}catch(e){$('msg').textContent='The file was not saved.';return false}}
 const cell=v=>{let s=String(v);if(/^[=+\-@]/.test(s)&&!/^-\d+(\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-function expUI(){const was=$('expTrip').value,months=[...partsOf().keys()].sort().reverse();
- $('expTrip').replaceChildren(new Option('All months',''),...(data.travel?[new Option('Home + Travel, every entry','both')]:[]),...months.map(m=>new Option(monthName(m),m)));$('expTrip').value=was;if($('expTrip').selectedIndex<0)$('expTrip').selectedIndex=0}
+function expUI(){const y=$('expYear'),m=$('expMonth'),travel=!!data.travel;$('expBothRow').hidden=!travel;if(!travel)$('expBoth').checked=false;
+ const all=[...new Set([...partsOf().keys(),...($('expBoth').checked?travRows().map(r=>r.x.date.slice(0,7)):[])])].sort().reverse(),was=[y.value,m.value];
+ const set=(el,list,v)=>{el.replaceChildren(...list.map(([v,n])=>new Option(n,v)));el.value=v;if(el.selectedIndex<0)el.selectedIndex=0};
+ set(y,[['','All years'],...[...new Set(all.map(k=>k.slice(0,4)))].map(k=>[k,k])],was[0]);
+ set(m,[['','All months'],...all.filter(k=>k.slice(0,4)===y.value).reverse().map(k=>[k.slice(5),new Date(k+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long'})])],was[1]);m.disabled=!y.value}
+$('expYear').onchange=$('expBoth').onchange=expUI;
 // one row per entry per month, so a spread expense adds up the same way as the months here
 const perMonth=rows=>{const m=new Map();rows.forEach(r=>{const w=r.x.whole||r.x,k=r.src+(r.t?.id||'')+w.id+r.x.date.slice(0,7);if(m.has(k)){m.get(k).v+=r.v;m.get(k).amt+=amtOf(r.x)}else m.set(k,{...r,w,m:r.x.date.slice(0,7),amt:amtOf(r.x)})});return [...m.values()].sort((a,b)=>a.m.localeCompare(b.m)||a.w.date.localeCompare(b.w.date))};
-$('csv').onclick=()=>{const pick=$('expTrip').value,yes=v=>v?'yes':'no';
- if(pick==='both'){const nm=mixCat();save('home-and-travel.csv',[['From','Trip','Month','Date','Category','Paid by','Title','Amount','Currency','In SGD','Refund'],...perMonth([...homeRows(),...travRows()]).map(r=>[r.t?'Travel':'Home',r.t?.name||'',r.m,r.w.date,nm(r.w.cat),r.w.pay||'',r.w.note||'',r.amt.toFixed(2),r.w.cur,r.v.toFixed(2),yes(r.w.refund)])].map(r=>r.map(cell).join(',')).join('\n'));return}
+$('csv').onclick=()=>{const yr=$('expYear').value,pick=yr&&$('expMonth').value?yr+'-'+$('expMonth').value:yr,yes=v=>v?'yes':'no',within=r=>r.m.startsWith(pick);
+ if($('expBoth').checked){const nm=mixCat();save('home-and-travel'+(pick?'-'+pick:'')+'.csv',[['From','Trip','Month','Date','Category','Paid by','Title','Amount','Currency','In SGD','Refund'],...perMonth([...homeRows(),...travRows()]).filter(within).map(r=>[r.t?'Travel':'Home',r.t?.name||'',r.m,r.w.date,nm(r.w.cat),r.w.pay||'',r.w.note||'',r.amt.toFixed(2),r.w.cur,r.v.toFixed(2),yes(r.w.refund)])].map(r=>r.map(cell).join(',')).join('\n'));return}
  save('home-expense-'+(pick||'all-months')+'.csv',[['Month','Date','Category','Paid by','Title','Details','Amount','Currency','Foreign per 1 '+HOME,'In '+HOME,'Excluded from daily metrics','Spread to','Refund','To check','Country','Subcategory'],
-  ...perMonth(homeRows()).filter(r=>!pick||r.m===pick).map(({w:x,m,amt,v})=>[m,x.date,x.cat,x.pay||'',x.note||'',x.details||'',amt.toFixed(2),x.cur,shown(x.rate),v.toFixed(2),yes(x.extra),x.end||'',yes(x.refund),yes(x.check),flagOf(x)&&country(x.place),subOf(x)])].map(r=>r.map(cell).join(',')).join('\n'))};
-$('backup').onclick=()=>save('home-expense-backup.json',JSON.stringify(data));
+  ...perMonth(homeRows()).filter(within).map(({w:x,m,amt,v})=>[m,x.date,x.cat,x.pay||'',x.note||'',x.details||'',amt.toFixed(2),x.cur,shown(x.rate),v.toFixed(2),yes(x.extra),x.end||'',yes(x.refund),yes(x.check),flagOf(x)&&country(x.place),subOf(x)])].map(r=>r.map(cell).join(',')).join('\n'))};
+$('backup').onclick=()=>backUp();
+// kept on this device only; a file that was not saved does not count
+const BACKKEY='home-trial-backedup',LATERKEY='home-trial-backlater';
+const kept=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hashOf=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h};
+const daysSince=t=>Math.round((Date.parse(today())-Date.parse(t))/DAY);
+const noteBackup=()=>{keep(BACKKEY,{on:today(),hash:hashOf(JSON.stringify(data))});try{localStorage.removeItem(LATERKEY)}catch(e){}};
+async function backUp(){if(!await save('home-expense-backup.json',JSON.stringify(data))){toast('The file was not saved');return}noteBackup();toast('Backed up');backedUI();remindUI()}
+function backedUI(){const b=kept(BACKKEY);$('backedLine').textContent=b?'Last backed up '+nice(b.on):'No backup on this device yet'}
+function remindUI(){$('backRemind')?.remove();const b=kept(BACKKEY),later=kept(LATERKEY);
+ if(!dl||!data.items.length||(b?daysSince(b.on)<30||b.hash===hashOf(JSON.stringify(data)):data.items.length<10)||(later&&daysSince(later)>=0&&daysSince(later)<7))return;
+ const box=el('div',null,'remind'),text=el('div'),btn=(t,f,c)=>{const x=el('button',t,c);x.type='button';x.onclick=f;return x};box.id='backRemind';
+ text.append(el('b',b?'Last backed up '+daysSince(b.on)+' days ago':'No backup on this device yet'),el('span','Your entries are only on this device.'));
+ box.append(text,btn('Back up',backUp,'go'),btn('Later',()=>{keep(LATERKEY,today());remindUI()},'addlink'));
+ $('checks').before(box)}
 let backupData=null;
 function endRestore(){backupData=null;$('restoreBox').hidden=true;$('restore').value=''}
 $('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(isTravel(d))throw 'travel';if(!valid(d))throw 0;d.homeCur||='SGD';backupData=migrate(d);
@@ -1854,7 +1878,7 @@ $('restoreGo').onclick=()=>{const d=backupData,empty=!data.items.length,by=(a,b)
  data.salary={...d.salary,...data.salary};{const l={...data.extraList};for(const m in d.extraInc||{})if(!(m in data.extraInc)&&Array.isArray(d.extraList?.[m]))l[m]=d.extraList[m].filter(x=>x&&x.amt>0).map(x=>({amt:+x.amt,note:String(x.note||'')}));data.extraList=l}data.extraInc={...d.extraInc,...data.extraInc};data.items=by(data.items,d.items);data.repeats=by(data.repeats,d.repeats);data.budget||=d.budget||0;if(d.budgets)data.budgets={...d.budgets,...data.budgets};data.rates={...d.rates,...data.rates};data.cash={...d.cash,...data.cash};
  data.cats=[...new Set([...(data.cats||[]),...(d.cats||[])])];if(d.subs)data.subs={...d.subs,...data.subs};if(d.subWords)data.subWords={...d.subWords,...data.subWords};data.catStyle={...d.catStyle,...data.catStyle};
  if(!data.travel&&d.travel&&isTravel(d.travel)){const n=readTravel(d.travel);data.travel={at:DATE.test(d.travel.at)?d.travel.at:today(),trips:n.trips,look:{...n.look,...d.travel.look},rates:{...d.travel.rates},pairs:{...d.travel.pairs}}}
- undo=null;endRestore();logWhy='restore';const ok=store();runRepeats();payList();payEdit();repeatsUI();$('budget').value=data.budget||'';catUI();render();expUI();travInfo();$('msg').textContent=ok?'Restored '+plural(d.items.length,'entry','entries')+'.':'This browser is out of space, so the restored entries will be lost when you close the page.'};
+ undo=null;endRestore();if(!kept(BACKKEY)){noteBackup();backedUI()}logWhy='restore';const ok=store();runRepeats();payList();payEdit();repeatsUI();$('budget').value=data.budget||'';catUI();render();expUI();travInfo();$('msg').textContent=ok?'Restored '+plural(d.items.length,'entry','entries')+'.':'This browser is out of space, so the restored entries will be lost when you close the page.'};
 
 /* style */
 const quiet=(id,name,bg,ink,mut,acc,line,on,dark)=>({id,name,style:'quiet',dark,vars:{bg,card:bg,ink,mut,line,acc,on,btn:acc,btnink:on,good:ink,refund:dark?'#7fcf86':'#22702a',bad:dark?'#ffab91':'#a8322a'},chip:[bg,acc,ink]});
@@ -1883,7 +1907,7 @@ function pickLook(l){applyLook(l);try{localStorage.setItem(LOOKKEY,l.id)}catch(e
 function lookUI(){$('lookName').textContent='· '+(lookNow.style==='bold'?'Bold':'Quiet')+', '+lookNow.name;[...$('styleTabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===lookNow.style));
  $('swatches').replaceChildren(...LOOKS.filter(l=>l.style===lookNow.style).map(l=>{const b=el('button'),sw=el('i');b.type='button';b.setAttribute('aria-pressed',l===lookNow);sw.style.background=l.chip[0];
   l.chip.slice(1).forEach(c=>{const d=el('b');d.style.background=c;sw.append(d)});b.append(sw,l.name);b.onclick=()=>pickLook(l);return b}))}
-function openSettings(){if(!$('homeIn').options.length)$('homeIn').replaceChildren(...PLACES.map(([c,n])=>new Option(flag(c)+' '+n,c)));$('homeIn').value=homeIn();curUI();logShow=20;logOpen=logArm=0;logSure=false;logUI();lookUI();expUI();endRestore();travInfo();repeatsUI();payEdit();$('defPay').value=defPay();$('budget').value=data.budget||'';$('msg').textContent='';['styleBox','genBox','budBox','catsBox','payBox','travBox','logBox','expBox'].forEach(i=>$(i).open=false);$('lookPage').hidden=false;$('lookPage').scrollTop=0;document.body.style.overflow='hidden'}
+function openSettings(){if(!$('homeIn').options.length)$('homeIn').replaceChildren(...PLACES.map(([c,n])=>new Option(flag(c)+' '+n,c)));$('homeIn').value=homeIn();curUI();logShow=20;logOpen=logArm=0;logSure=false;logUI();lookUI();expUI();backedUI();endRestore();travInfo();repeatsUI();payEdit();$('defPay').value=defPay();$('budget').value=data.budget||'';$('msg').textContent='';['styleBox','genBox','budBox','catsBox','payBox','travBox','logBox','expBox'].forEach(i=>$(i).open=false);$('lookPage').hidden=false;$('lookPage').scrollTop=0;document.body.style.overflow='hidden'}
 $('lookDone').onclick=()=>{homeCats();payArmed=null;$('lookPage').hidden=true;document.body.style.overflow='';render()};
 [...$('styleTabs').children].forEach(b=>b.onclick=()=>pickLook(LOOKS.find(l=>l.id===lastOf[b.dataset.s])));
 applyLook(lookNow);
