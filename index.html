@@ -409,7 +409,7 @@ html body .mtable td button{font-weight:600}
 html body #cmpPick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}html body #homeStats #cmpPick button{width:100%;margin:0;min-height:34px;padding:5px 2px;font-size:13px;text-align:center;white-space:nowrap}@media(min-width:480px){html body #cmpPick{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #budgetTile{cursor:pointer}#budgetLeft:focus-visible{outline:2px solid var(--acc);outline-offset:2px}html body #savings label{display:block;margin-top:12px}html body #savings label[for=salary]{margin-top:6px}
 html body #savings .lab{margin-top:10px;gap:2px}html body #savings .lab :is(label,.inclabel){margin:0;font-size:13px}html body #savings .lab .info{height:auto;width:auto;font-size:13px;padding:6px;margin:-6px 0;border:0;background:none;color:var(--mut)}html body #savings form>.lab:first-child{margin-top:8px}html body #savings .lab+input,html body #savings .exrow:first-child{margin-top:5px}
-html body #savings :is(#budgetMore,#daysMore){background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:6px 0 0}html body #savings :is(#budgetMore,#daysMore) summary{font-size:13px;font-weight:600;padding:10px 0;min-height:0}html body #savings :is(#budgetMore,#daysMore)[open]{padding-bottom:4px}html body #savings #daysMore{margin:0 0 10px}
+html body #savings{padding:2px 14px}html body #savings details{background:none;border:0;border-radius:0;padding:0;margin:0}html body #savings details+details{border-top:1px solid var(--line)}html body #savings summary{font-size:14px;font-weight:600;padding:11px 0;min-height:0}html body #savings details[open]{padding-bottom:12px}html body #savings details[open]>summary{padding-bottom:6px}html body #savings details>label{margin-top:4px}html body #savings details>label+input{margin-top:5px}html body #savings #incErr:not(:empty){padding:0 0 10px}.calkey{display:flex;align-items:center;font-size:13px}.calkey i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);margin-right:6px}.calkey i.sg{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:transparent}.calkey i+i,.calkey i:nth-of-type(2){margin-left:16px}html body #savings .calkey .info{height:auto;width:auto;min-height:0;font-size:13px;padding:6px;margin:0;border:0;background:none;color:var(--mut)}
 .mtable td{font-variant-numeric:tabular-nums}.mtable td.bud{line-height:1.25}.mtable td.bud small{display:block;font-size:11px;color:var(--mut)}.mtable td.bud.over small{color:var(--bad);font-weight:600}
 h2.noted{position:relative}h2.noted .info{padding:6px;margin:-6px 0 -6px 2px;font-size:14px;color:var(--mut);height:auto;width:auto;min-width:0}h2.noted .bubble{left:0;bottom:calc(100% + 8px);z-index:3;font-family:Inter,system-ui,sans-serif;font-weight:400;letter-spacing:0}
 .mtable .sumrow td.bud small{font-weight:400}.mtable .sumrow td.bud.over small{font-weight:600}
@@ -428,6 +428,7 @@ html[data-style] .hit.check.sel{background:color-mix(in srgb,var(--acc) 40%,var(
 #awayCal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none}#awayCal span{text-align:center;font-size:12px;color:var(--mut)}
 html body #savings #awayCal button{min-height:0;height:36px;padding:0;font-size:14px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--mut)}html body #savings #awayCal button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 30%,var(--card));border-color:transparent;color:var(--ink);font-weight:600}
 .calbtns{display:flex;gap:8px}html body #savings .calbtns button{flex:1;min-height:0;height:34px;padding:0 8px;font-size:13px;margin:0}
+#lookPage #logBox .mut{font-size:12px}#logList h3{margin:14px 0 2px;font-size:12px;font-weight:600;color:var(--mut)}.logrow{border-top:1px solid var(--line)}.logrow>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 0;align-items:flex-start}.logrow>button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.logrow>button>span:first-child{min-width:0;overflow-wrap:anywhere}.logrow>button .mut{display:block}.logt{display:block;font-size:14px}.logtime{flex:none;padding-top:2px}.logmore{font-size:12px;padding:0 0 12px;display:grid;gap:4px;overflow-wrap:anywhere}html #lookPage .logmore .logundo{justify-self:start;font-size:14px;min-height:36px;padding:4px 14px;margin:6px 0 0}.logfoot{display:flex;justify-content:space-between;border-top:1px solid var(--line)}.lognone{margin-top:12px}
 </style>
 </head>
 <body>
@@ -471,20 +472,19 @@ html body #savings #awayCal button{min-height:0;height:36px;padding:0;font-size:
  <div id="stats" role="tooltip" hidden></div>
 </section>
 </div>
-<details id="savings"><summary></summary>
- <form id="incForm">
+<section id="savings"><form id="incForm">
+ <details id="savMore"><summary id="savName"></summary>
   <div class="lab"><label for="salary">Salary this month ($)</label><button type="button" id="salaryInfo" class="info" aria-label="About salary" aria-controls="stats" aria-expanded="false">ⓘ</button></div><input id="salary" inputmode="decimal" placeholder="0" autocomplete="off">
   <div class="lab"><span id="extraLabel" class="inclabel">Other money received this month ($)</span><button type="button" id="extraInfo" class="info" aria-label="About other money" aria-controls="stats" aria-expanded="false">ⓘ</button></div><div id="extraRows" role="group" aria-labelledby="extraLabel"></div><button type="button" id="extraAdd">+ Add another</button>
-  <details id="budgetMore"><summary id="budgetName"></summary><input id="monthBudget" aria-labelledby="budgetName" inputmode="decimal" autocomplete="off">
-  <div class="mut" id="budgetHint" style="margin-top:4px"></div></details>
-  <details id="daysMore"><summary id="daysName"></summary><div class="mut">Filled days are in Singapore. Tap or drag over the days you were away.</div>
+  <button class="main">Save</button><div id="incSum"></div></details>
+ <details id="budgetMore"><summary id="budgetName"></summary><label for="monthBudget">Budget for this month ($)</label><input id="monthBudget" inputmode="decimal" autocomplete="off">
+  <div class="mut" id="budgetHint" style="margin-top:4px"></div><button class="main">Save</button></details>
+ <details id="sgDays"><summary id="daysName"></summary>
+  <div class="calkey"><i class="sg"></i>Singapore<i></i>Overseas<button type="button" id="calInfo" class="info" aria-label="About days in Singapore" aria-controls="stats" aria-expanded="false">ⓘ</button></div>
   <div id="awayCal" role="group" aria-labelledby="daysName"></div>
-  <div class="calbtns"><button type="button" id="calHere">Here all month</button><button type="button" id="calAway">Away all month</button></div></details>
-  <div class="bad" id="incErr" role="alert"></div>
-  <button class="main">Save</button>
- </form>
- <div id="incSum"></div>
-</details>
+  <div class="calbtns"><button type="button" id="calHere">All Singapore</button><button type="button" id="calAway">All overseas</button></div><button class="main">Save</button></details>
+ <div class="bad" id="incErr" role="alert"></div>
+</form></section>
 <details id="monthChecks" hidden><summary></summary><div></div></details>
 <section id="histSection"><button type="button" id="selBtn">Select</button><button type="button" id="filtBtn">Filter</button><h2>History</h2>
  <div id="histFilters" role="group" aria-label="Filter history"></div><div id="histSum" aria-live="polite" hidden></div><div id="histList"></div></section>
@@ -588,6 +588,10 @@ html body #savings #awayCal button{min-height:0;height:36px;padding:0;font-size:
  <div class="mut" id="travInfo" style="margin-top:8px"></div>
  <button type="button" id="travSet" class="golink">Load a Travel Expense backup</button>
  </details>
+ <details id="logBox"><summary>Recent changes</summary>
+ <div class="mut" style="margin-top:8px">The last 30 days, up to 100 changes. Tap one to see more or undo it. Kept on this device only, not in backups.</div>
+ <div id="logList"></div>
+ </details>
  <details id="expBox">
  <summary>Export and backup</summary>
  <p class="mut">Entries are stored only in this browser, so back up now and then. Back up always saves everything.</p>
@@ -650,7 +654,7 @@ if(!valid(data))data=fresh();
 migrate();
 let homeParts=null,travParts=null; // worked out once, then again after any change
 const changed=()=>{homeParts=travParts=null};
-function store(){changed();try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){$('err').textContent='This browser is not saving data. Back up before you close the page.';return false}}
+function store(){changed();try{const s=JSON.stringify(data);try{localStorage.setItem(KEY,s)}catch(e){localStorage.removeItem(LOGKEY);localStorage.setItem(KEY,s)}logChange();return true}catch(e){$('err').textContent='This browser is not saving data. Back up before you close the page.';logWhy='';return false}}
 // whole amounts have no decimals; anything with cents shows two
 const fmt=v=>{const c=Math.round(v*100)/100;return c.toLocaleString('en-GB',{minimumFractionDigits:Number.isInteger(c)?0:2,maximumFractionDigits:2})};
 // Singapore dollars show as $5; every other currency keeps its code
@@ -730,8 +734,8 @@ function calLoad(m){calMonth=m;calOff=new Set(awayDays(m)||[]);calDirty=false;
  const lead=(new Date(m+'-01T00:00:00').getDay()+6)%7;
  $('awayCal').replaceChildren(...['M','T','W','T','F','S','S'].map(d=>{const x=el('span',d);x.setAttribute('aria-hidden','true');return x}),...Array.from({length:daysIn(m)},(_,i)=>{const b=el('button',String(i+1));b.type='button';b.dataset.d=i+1;if(!i)b.style.gridColumnStart=lead+1;return b}));calDraw()}
 function calDraw(){const all=daysIn(calMonth),n=calDirty?all-calOff.size:homeDays(calMonth)??all;
- $('awayCal').querySelectorAll('button').forEach(b=>{const off=calOff.has(+b.dataset.d);b.setAttribute('aria-pressed',!off);b.setAttribute('aria-label',b.dataset.d+' '+monthName(calMonth)+(off?', away':', in Singapore'))});
- $('daysName').textContent='Days in Singapore this month · '+(n===all?'all '+all:n+' of '+all)}
+ $('awayCal').querySelectorAll('button').forEach(b=>{const off=calOff.has(+b.dataset.d);b.setAttribute('aria-pressed',!off);b.setAttribute('aria-label',b.dataset.d+' '+monthName(calMonth)+(off?', overseas':', in Singapore'))});
+ $('daysName').textContent='📍 Days in Singapore · '+(n===all?'all '+all:n+' of '+all)}
 const calSet=(d,off)=>{if(off===calOff.has(d))return;off?calOff.add(d):calOff.delete(d);calDirty=true;calDraw()};
 {const c=$('awayCal');let from=0,off=false,was=null;const at=e=>+document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#awayCal button')?.dataset.d||0;
  // a drag marks every day between where it started and where the finger is now
@@ -753,8 +757,8 @@ const salaryFor=m=>{const k=Object.keys(data.salary).filter(k=>k<=m).sort().pop(
 const incomeFor=m=>salaryFor(m)+(data.extraInc[m]||0);
 const savedText=v=>v<-0.005?'Overspent by '+money(-v):money(Math.max(v,0));
 function savingsUI(m,total){const sal=salaryFor(m),extra=data.extraInc[m]||0,inc=sal+extra,show=inc>0||savedIn([m])!==null;
- $('savings').firstElementChild.textContent='💰 '+(!show?'Savings · add your salary':inc-total<-0.005?savedText(inc-total):'Savings · '+savedText(inc-total));
- $('salary').value=sal||'';$('extraRows').replaceChildren(...(extra?extraRows(m):[{}]).map(extraRow));{const h=document.querySelector('#monthStats .backhead h2');if(h)h.textContent='Stats · '+monthName(m)}$('monthBudget').value=ownBudget(m)?data.budgets[m]:'';$('monthBudget').placeholder=data.budget?fmt(data.budget):'No budget';$('budgetName').textContent='Budget for this month · '+(budgetFor(m)?money(budgetFor(m)):'none');$('budgetHint').textContent=data.budget?'Leave blank for your usual '+money(data.budget)+', or enter 0 for none.':'Your usual budget is in Settings.';calLoad(m);if(incMonth!==m){incMonth=m;$('budgetMore').open=$('daysMore').open=false}$('incErr').textContent='';
+ $('savName').textContent='💰 '+(!show?'Savings · add your salary':inc-total<-0.005?savedText(inc-total):'Savings · '+savedText(inc-total));
+ $('salary').value=sal||'';$('extraRows').replaceChildren(...(extra?extraRows(m):[{}]).map(extraRow));{const h=document.querySelector('#monthStats .backhead h2');if(h)h.textContent='Stats · '+monthName(m)}$('monthBudget').value=ownBudget(m)?data.budgets[m]:'';$('monthBudget').placeholder=data.budget?fmt(data.budget):'No budget';$('budgetName').textContent='🎯 Budget · '+(budgetFor(m)?money(budgetFor(m)):'none');$('budgetHint').textContent=data.budget?'Leave blank for your usual '+money(data.budget)+', or enter 0 for none.':'Your usual budget is in Settings.';calLoad(m);if(incMonth!==m){incMonth=m;$('savMore').open=$('budgetMore').open=$('sgDays').open=false}$('incErr').textContent='';
  $('incSum').replaceChildren(...(show?[...(sal?[['Salary','+ '+money(sal),'in']]:[]),...extraRows(m).map(x=>[x.note||'Other money received','+ '+money(x.amt),'in']),['Spent',(total<0?'+ ':'− ')+money(Math.abs(total)),total<0?'in':'out'],inc-total<-0.005?['Overspent','− '+money(total-inc),'sum over']:['Savings',money(inc-total),'sum']]:[]).map(([a,b,c])=>{const l=el('div',null,'line '+c);l.style.paddingLeft=0;l.append(el('span',a),el('span',b));return l}))}
 // A salary runs on from its month. When it changes, a later month up to now that has a salary and something logged keeps what it had;
 // an empty month before one of those follows the change; months after the last of them run on from it, so a new month copies the most recent one.
@@ -767,16 +771,17 @@ function setSalary(m,sal){const now=today().slice(0,7),auto=data.salaryAuto??={}
  was.forEach((old,k)=>{const keep=keeps(k),want=keep?old:k>lastKept?prev:sal;if(keep)kept++;
   if(want!==prev){data.salary[k]=want;auto[k]=1}else{delete data.salary[k];delete auto[k]}prev=want});
  return kept}
+['savMore','budgetMore','sgDays'].forEach((id,i,all)=>$(id).addEventListener('toggle',()=>{if($(id).open)all.forEach(o=>{if(o!==id)$(o).open=false})}));
 $('extraAdd').onclick=()=>{const d=extraRow();$('extraRows').append(d);d.children[0].focus()};
 $('incForm').onsubmit=e=>{e.preventDefault();const sal=num($('salary').value),rows=[...$('extraRows').children].map(d=>({amt:num(d.children[0].value),note:d.children[1].value.trim(),d})),extra=Math.round(rows.reduce((a,x)=>a+x.amt,0)*100)/100;
- if(!(sal>=0&&sal<Infinity&&rows.every(x=>x.amt>=0&&x.amt<Infinity))){$('incErr').textContent='Enter amounts as numbers, or leave them blank.';return}
- const noAmt=rows.find(x=>x.note&&!x.amt);if(noAmt){$('incErr').textContent='Enter an amount for “'+noAmt.note+'”.';noAmt.d.children[0].focus();return}
+ if(!(sal>=0&&sal<Infinity&&rows.every(x=>x.amt>=0&&x.amt<Infinity))){$('incErr').textContent='Enter amounts as numbers, or leave them blank.';$('savMore').open=true;return}
+ const noAmt=rows.find(x=>x.note&&!x.amt);if(noAmt){$('incErr').textContent='Enter an amount for “'+noAmt.note+'”.';$('savMore').open=true;noAmt.d.children[0].focus();return}
  const bt=$('monthBudget').value.trim(),bv=num(bt);if(bt&&!(bv>=0&&bv<Infinity)){$('incErr').textContent='Enter the budget as a number, or leave it blank.';$('budgetMore').open=true;$('monthBudget').focus();return}
  if(calDirty){if(calOff.size)(data.awayDays??={})[month]=[...calOff].sort((a,b)=>a-b);else if(data.awayDays)delete data.awayDays[month];if(data.homeDays)delete data.homeDays[month]}
  if(bt)(data.budgets??={})[month]=bv;else if(data.budgets)delete data.budgets[month];
  const kept=sal!==salaryFor(month)?setSalary(month,sal):0;
  data.extraList??={};if(extra){data.extraInc[month]=extra;data.extraList[month]=rows.filter(x=>x.amt).map(({amt,note})=>({amt,note}))}else{delete data.extraInc[month];delete data.extraList[month]}
- document.activeElement.blur();$('budgetMore').open=$('daysMore').open=false;store();render();toast(kept?'Saved. '+plural(kept,'later month')+' kept '+(kept>1?'their':'its')+' salary':'Saved')};
+ document.activeElement.blur();$('budgetMore').open=$('sgDays').open=false;store();render();toast(kept?'Saved. '+plural(kept,'later month')+' kept '+(kept>1?'their':'its')+' salary':'Saved')};
 // past months under one heading per year; tap a year to close or open it (remembered on this device)
 const byYear=ms=>{const by=new Map();ms.forEach(m=>{const y=m.slice(0,4);by.has(y)||by.set(y,[]);by.get(y).push(m)});return [...by]};
 const SHUTKEY='home-trial-years-closed';let shutYears=new Set();try{shutYears=new Set(JSON.parse(localStorage.getItem(SHUTKEY))||[])}catch(e){}
@@ -786,9 +791,91 @@ function yearGroup(y,cards){const h=el('h3',null,'yearhead'),b=el('button'),n=el
 /* repeating bills: each rule adds its entry once the day arrives */
 const nextMonth=(m,n=1)=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1+n,1)).toISOString().slice(0,7);
 const dayIn=(m,day)=>m+'-'+String(Math.min(day,new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate())).padStart(2,'0');
+/* recent changes */
+const LOGKEY='home-trial-log',LOGMAPS=['salary','salaryAuto','extraInc','extraList','budgets','awayDays','homeDays'],LOGONE=['budget','budgetSet'];
+let logSnap=null,logWhy='',logShow=20,logOpen=0,logArm=0,logSure=false;
+// the same content always gives the same text, whatever order it was written in
+const logNorm=x=>x===undefined?undefined:x&&typeof x==='object'&&!Array.isArray(x)?JSON.stringify(Object.keys(x).sort().filter(k=>x[k]!==undefined&&x[k]!==false&&x[k]!=='').map(k=>[k,x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])?logNorm(x[k]):x[k]])):JSON.stringify(x);
+const logHash=s=>{if(s===undefined)return 0;let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0)||1};
+// what is saved now: key → [text to compare, a copy to put back]
+function logState(){const m=new Map();data.items.forEach(x=>m.set('items|'+x.id,[logNorm(x),JSON.stringify(x)]));data.repeats.forEach(x=>m.set('repeats|'+x.id,[logNorm({...x,next:undefined}),JSON.stringify(x)]));
+ LOGMAPS.forEach(g=>{for(const k in data[g]||{})m.set(g+'|'+k,[logNorm(data[g][k]),JSON.stringify(data[g][k])])});LOGONE.forEach(g=>{if(data[g])m.set(g+'|',[logNorm(data[g]),JSON.stringify(data[g])])});return m}
+const logRead=()=>{try{const l=JSON.parse(localStorage.getItem(LOGKEY));return Array.isArray(l)?l.filter(x=>x&&x.t>Date.now()-30*864e5&&Array.isArray(x.ch)):[]}catch(e){return []}};
+function logWrite(l){for(let n=100;n>0;n=n>>1)try{localStorage.setItem(LOGKEY,JSON.stringify(l.slice(0,n)));return}catch(e){}}
+const logName=x=>x.note||x.cat,logAmt=x=>priceText(x),logN=n=>plural(n,'entry','entries');
+function logFields(a,b){const out=[],add=(n,k,f=v=>v||'none')=>{if(logNorm(a[k]||0)!==logNorm(b[k]||0))out.push([n,f(a[k]),f(b[k])])},yes=v=>v?'on':'off';
+ if(a.amt!==b.amt||a.cur!==b.cur)out.push(['Amount',logAmt(a),logAmt(b)]);else if(a.cur!==HOME)add('Exchange rate','rate',v=>v?'1 '+a.cur+' = '+(+(+v).toPrecision(5))+' '+HOME:'none');
+ add('Name','note');add('Category','cat');add('Paid by','pay');add('Date','date',v=>v?nice(v):'none');add('Spread until','end',v=>v?nice(v):'none');add('Notes','details');add('Check','check',yes);add('Excluded from daily metrics','extra',yes);add('Refund','refund',yes);add('Repeat','repeat',yes);return out}
+const logTo=f=>f[0]+': '+f[1]+' → '+f[2];
+function logChange(){const now=logState(),was=logSnap,why=logWhy;logSnap=now;logWhy='';if(!was)return;
+ try{const ch=[];for(const [k,v] of now)if(was.get(k)?.[0]!==v[0])ch.push([k,was.get(k)?.[1],v[1]]);for(const [k,v] of was)if(!now.has(k))ch.push([k,v[1],undefined]);
+  if(!ch.length)return;
+  const log=logRead(),J=s=>s===undefined?undefined:JSON.parse(s),pick=g=>ch.filter(c=>c[0].startsWith(g+'|')).map(c=>[c[0].slice(g.length+1),J(c[1]),J(c[2])]);
+  const it=pick('items'),add=it.filter(c=>!c[1]),del=it.filter(c=>!c[2]),ed=it.filter(c=>c[1]&&c[2]),rep=pick('repeats');let title='',sub='',more=[],fixed=false;
+  // a new name for a category or payment method also goes into the older changes, so that undoing one keeps the new name
+  if(why==='rename'){const both=[...ed,...rep.filter(c=>c[1]&&c[2]).map(c=>[c[0],c[1].t,c[2].t])],f=['cat','pay'].find(f=>both.some(c=>c[1][f]!==c[2][f]));
+   if(!f)return;const c=both.find(c=>c[1][f]!==c[2][f]),from=c[1][f],to=c[2][f],sw=new Map(ch.map(([k])=>[k,[logHash(was.get(k)?.[0]),logHash(now.get(k)?.[0])]]));
+   log.forEach(e=>e.ch.forEach(c=>{const s=sw.get(c[0]);if(s&&c[2]===s[0])c[2]=s[1];const x=c[0].startsWith('repeats|')?c[1]?.t:c[0].startsWith('items|')?c[1]:null;if(x&&x[f]===from)x[f]=to}));
+   title='Renamed '+from+' to '+to;sub=logN(ed.length);fixed=true}
+  else{
+   const many=a=>{more=a.slice(0,10).map(c=>{const x=c[2]||c[1];return logName(x)+' · '+logAmt(x)+' · '+nice(x.date)});if(a.length>10)more.push('and '+(a.length-10)+' more')};
+   const old=k=>{const o={};for(const [q,v] of was)if(q.startsWith(k+'|'))o[q.slice(k.length+1)]=J(v[1]);return o};
+   if(it.length){const one=it.length===1,x=one&&(it[0][2]||it[0][1]);
+    if(one&&!ed.length){title=(add.length?'Added ':'Deleted ')+logName(x);sub=logAmt(x)+' · '+nice(x.date);more=['Category: '+x.cat,...(x.pay?['Paid by: '+x.pay]:[]),...(x.details?['Notes: '+x.details]:[])]}
+    else if(one){const f=logFields(it[0][1],x);title='Edited '+logName(x);if(f.length===1&&f[0][0]==='Check'&&!x.check){title='Cleared the check on '+logName(x);sub=logAmt(x)+' · '+nice(x.date)}
+     else{sub=f.length?(f[0][0]==='Amount'?f[0][1]+' → '+f[0][2]:logTo(f[0]))+(f.length>1?' · '+(f.length-1)+' more':''):'';more=[nice(x.date)+' · '+x.cat,...f.map(logTo)]}}
+    else if(ed.length===it.length){const fs=ed.map(c=>logFields(c[1],c[2])),g=fs[0][0],same=g&&fs.every(f=>f.length===1&&f[0][0]===g[0]&&f[0][2]===g[2]);
+     title=same&&g[0]==='Check'?(g[2]==='off'?'Cleared the check on ':'Marked to check: ')+logN(ed.length):'Edited '+logN(ed.length);sub=same&&g[0]!=='Check'?g[0]+' → '+g[2]:'';many(ed)}
+    else{title=[[add,'added'],[del,'deleted'],[ed,'edited']].filter(a=>a[0].length).map(([a,w])=>logN(a.length)+' '+w).join(', ');if(title.includes(',')===false)title=(add.length?'Added ':'Deleted ')+logN(it.length);many(it)}
+    if(why==='repeat'){sub='Added by Repeat'+(one?' · '+logAmt(x):'')}
+    rep.forEach(([,a,b])=>more.push(!a?'Repeat turned on':!b?'Repeat turned off':'Repeating bill changed'))}
+   else if(rep.length){const [,a,b]=rep[0],t=(b||a).t;title=(!b?'Stopped repeating ':!a?'Repeating ':'Changed repeating ')+(t.note||t.cat);sub=money(t.amt,t.cur)}
+   const cash=v=>v===undefined?'none':money(v),lines=[],budget=pick('budget')[0],sal=old('salary'),before=m=>{const k=Object.keys(sal).filter(k=>k<=m).sort().pop();return k?sal[k]:0};
+   if(budget)lines.push(['','Usual budget',cash(budget[1]),cash(budget[2])]);
+   pick('salary').forEach(([m,,b])=>{if(b!==undefined&&!data.salaryAuto?.[m]&&before(m)!==b)lines.push([m,'Salary',cash(before(m)),cash(b)])});
+   const inc=pick('extraInc');inc.forEach(([m,a,b])=>lines.push([m,'Other money',cash(a),cash(b)]));
+   pick('extraList').forEach(([m])=>{if(!inc.some(c=>c[0]===m))lines.push([m,'Other money','','details changed'])});
+   if(!budget)pick('budgets').forEach(([m,a,b])=>lines.push([m,'Budget',a===undefined?'usual':cash(a),b===undefined?'usual':cash(b)]));
+   const away={};pick('awayDays').forEach(([m,a,b])=>away[m]=[(a||[]).length,(b||[]).length]);pick('homeDays').forEach(([m])=>away[m]??=[0,0]);
+   for(const m in away)lines.push([m,'Days overseas',away[m][0]+'',away[m][1]+'']);
+   const say=l=>l[1]+': '+(l[2]?l[2]+' → ':'')+l[3];
+   if(!it.length&&!rep.length){if(!lines.length&&why!=='restore')return;
+    if(lines.length){const ms=[...new Set(lines.map(l=>l[0]))];title=ms.length>1?'Changed '+ms.length+' months':'Changed '+(ms[0]?monthName(ms[0]):'usual budget');sub=lines.length===1?(ms[0]?say(lines[0]):lines[0][2]+' → '+lines[0][3]):lines.map(l=>l[1]).filter((x,i,a)=>a.indexOf(x)===i).join(', ')}}
+   if(it.length||rep.length||lines.length>1)lines.slice(0,10).forEach(l=>more.push((l[0]?monthName(l[0])+' · ':'')+say(l)));
+   if(why==='restore'){title='Restored a backup';sub=it.length?logN(it.length)+' added or replaced':sub;more.push('Undo takes out the entries, salaries and budgets it brought in. Categories and other settings stay.')}
+   else if(why.startsWith('Undid')){sub=[title,sub].filter(Boolean).join(' · ');title=why}}
+  log.unshift({t:Date.now(),id:uid(),title,sub,more,...(fixed?{fixed}:{}),ch:fixed?[]:ch.map(([k,a])=>{const o=a===undefined?null:JSON.parse(a);return [k,o,logHash(now.get(k)?.[0])]})});
+  logWrite(log);if(!$('lookPage').hidden)logUI()}catch(e){console.warn('Recent changes:',e)}}
+const logCut=k=>{const i=k.indexOf('|');return [k.slice(0,i),k.slice(i+1)]};
+// has this change already been reversed, or changed again since?
+function logNow(e){const s=logState();let back=true,moved=false;e.ch.forEach(([k,a,h])=>{const g=logCut(k)[0],c=s.get(k)?.[0],o=a==null?undefined:logNorm(g==='repeats'?{...a,next:undefined}:a);if(c!==o){back=false;if(logHash(c)!==h)moved=true}});return {back,moved}}
+function logUndo(e){const before=new Map(data.repeats.map(r=>[r.id,r]));
+ e.ch.forEach(([k,a])=>{const [g,id]=logCut(k),v=a==null?undefined:JSON.parse(JSON.stringify(a));
+  if(g==='items'||g==='repeats'){const i=data[g].findIndex(x=>x.id===id);if(g==='repeats'&&v&&before.has(id)&&(before.get(id).every||1)===(v.every||1))v.next=before.get(id).next;
+   if(v===undefined){if(i>=0)data[g].splice(i,1)}else if(i>=0)data[g][i]=v;else data[g].push(v)}
+  else if(LOGONE.includes(g)){if(v===undefined){if(g==='budget')data.budget=0;else delete data[g]}else data[g]=v}
+  else if(v===undefined){if(data[g])delete data[g][id]}else(data[g]??={})[id]=v});
+ undo=null;logWhy='Undid: '+e.title.replace(/^(Undid: )+/,'');logOpen=logArm=0;const ok=store();runRepeats();repeatsUI();$('budget').value=data.budget||'';render();paint();logUI();toast(ok?'Undone':'This browser is out of space')}
+function logUI(){const box=$('logList'),l=logRead(),out=[];let day='',card;
+ l.slice(0,logShow).forEach(e=>{const d=new Date(e.t),iso=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(iso!==day){day=iso;out.push(el('h3',iso===today()?'Today':nice(iso)))}
+  const r=el('div',null,'logrow'),b=el('button'),a=el('span'),open=logOpen===e.id;b.type='button';b.setAttribute('aria-expanded',open);
+  a.append(el('span',e.title,'logt'));if(e.sub)a.append(el('span',e.sub,'mut'));
+  b.append(a,el('span',d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),'mut logtime'));b.onclick=()=>{logOpen=open?0:e.id;logArm=0;logUI();[...box.querySelectorAll('.logrow')].find(x=>x.dataset.id===e.id)?.firstChild.focus({preventScroll:true})};r.dataset.id=e.id;r.append(b);
+  if(open){const m=el('div',null,'logmore');e.more.forEach(t=>m.append(el('div',t)));
+   if(e.fixed)m.append(el('div','To undo this, rename it again in Settings.','mut'));
+   else{const {back,moved}=logNow(e),armed=logArm===e.id;if(back)m.append(el('div','Already undone.','mut'));
+    else{if(armed)m.append(el('div','This has changed again since. Undoing goes back to how it was before this change, so the later change is lost.','bad'));
+     const u=el('button',armed?'Undo anyway':'Undo this change','logundo');u.type='button';u.onclick=()=>{if(logNow(e).moved&&!armed){logArm=e.id;logUI();return}logUndo(e)};m.append(u)}}
+   r.append(m)}
+  out.push(r)});
+ if(!l.length)out.push(el('div','Nothing yet. Changes you make from now on show here.','mut lognone'));
+ else{const f=el('div',null,'logfoot');if(l.length>logShow){const m=el('button','Show more','golink');m.type='button';m.onclick=()=>{logShow+=40;logUI()};f.append(m)}
+  const c=el('button',logSure?'Tap to confirm':'Clear list','golink');c.type='button';c.onclick=()=>{if(!logSure){logSure=true;logUI();return}logSure=false;localStorage.removeItem(LOGKEY);logUI();toast('List cleared')};f.append(c);out.push(f)}
+ box.replaceChildren(...out)}
 function runRepeats(){let added=0;data.repeats.forEach(r=>{for(let n=0;n<240&&dayIn(r.next,r.day)<=today()&&!(r.until&&dayIn(r.next,r.day)>r.until);n++){const id=r.id+'-'+r.next;
   if(!data.items.some(x=>x.id===id)){data.items.push({...r.t,id,date:dayIn(r.next,r.day),repeat:r.id});added++}r.next=nextMonth(r.next,r.every||1)}});
- if(added)store();return added}
+ if(added){logWhy='repeat';store()}return added}
 const template=x=>({amt:x.amt,cur:x.cur,rate:x.rate,cat:x.cat,pay:x.pay,note:x.note,extra:x.extra,...(x.details?{details:x.details}:{}),...(x.refund?{refund:true}:{})});
 const ruleOf=x=>data.repeats.find(r=>r.id===x.repeat);
 // shown beside entries that come from a repeating bill, including one since stopped
@@ -870,7 +957,7 @@ function saveCat(old,name,emoji){
   // the new name keeps the old one's place in the list
   data.order=list.slice(1).map(c=>c===old?name:c);
   [...data.items,...data.repeats.map(r=>r.t)].forEach(x=>{if(x.cat===old)x.cat=name})}
- store();pickCat(null);if(catsInList())backToList();else catUI($('cat').value===old?name:$('cat').value);render();toast('Category saved')}
+ logWhy='rename';store();pickCat(null);if(catsInList())backToList();else catUI($('cat').value===old?name:$('cat').value);render();toast('Category saved')}
 const firstEmoji=v=>v.trim()?(Intl.Segmenter?[...new Intl.Segmenter().segment(v.trim())][0].segment:[...v.trim()][0]):'';
 function addCat(){const n=$('newCat').value.trim();if(!n){$('err').textContent='Type a name for the category.';return}
  if(canEdit(catPick)){saveCat(catPick,n,firstEmoji($('newEmoji').value));return}
@@ -1060,7 +1147,7 @@ let selecting=false,changing='',undo=null;
 const sel=new Set();
 function stopSelect(){selecting=false;changing='';sel.clear();armed=false}
 // the last change or delete can be taken back until something else is saved
-function takeBack(){const {xs,old,key,text}=undo;if(old)old.forEach(([x,v])=>x[key]=v);else data.items.push(...xs.filter(x=>!data.items.some(y=>y.id===x.id)));undo=null;stopSelect();store();render();toast(text)}
+function takeBack(){const {xs,old,key,text}=undo;logWhy='Undid: '+undo.label;if(old)old.forEach(([x,v])=>x[key]=v);else data.items.push(...xs.filter(x=>!data.items.some(y=>y.id===x.id)));undo=null;stopSelect();store();render();toast(text)}
 function clearChecks(xs){const on=xs.filter(x=>x.check),n=on.length,what=n===1?'1 entry':n+' entries';if(!n)return;undo={key:'check',old:on.map(x=>[x,true]),label:'Cleared the check on '+what,text:'Checks put back'};on.forEach(x=>delete x.check);ckIn='';ckSel.clear();stopSelect();store();render();paint();toast('Cleared '+what)}
 // selecting inside a "to check" box: which box, and which entries
 let ckIn='';const ckSel=new Set();
@@ -1355,8 +1442,8 @@ function renderHome(){
  const card=(m,tag)=>{const f=figures(m),c=el('button',null,'card tcard'+(tag==='This month'?' soon':'')),left=el('span'),right=el('span',null,'r'),s=savedIn([m]),mb=budgetFor(m),budget=mb-f.counted;c.type='button';
   if(tag)left.append(el('small',tag));
   left.append(el('b',monthName(m)));
-  const notes=[tag==='This month'&&mb?(budget<-0.005?fmt(-budget)+' over budget':fmt(budget)+' left of '+fmt(mb)):plural(new Set(f.rows.map(r=>r.x.id)).size,'expense')];if(s!==null&&m<now)notes.push(s<-0.005?'over by '+fmt(-s):'saved '+fmt(s));left.append(el('small',notes.join(' · ')));
-  right.append(el('strong',money(f.total)),el('small',f.avg===null?(m<=thisMonth()&&f.days===0?'away all month':'booked so far'):fmt(f.avg)+' a day'));c.append(left,right);
+  const notes=[tag==='This month'&&mb?(budget<-0.005?fmt(-budget)+' over budget':fmt(budget)+' left of '+fmt(mb)):plural(new Set(f.rows.map(r=>r.x.id)).size,'expense')];if(s!==null&&m<now)notes.push(s<-0.005?'over by '+fmt(-s):'saved '+fmt(s));left.append(el('small',notes.join(' · ')));{const d=homeDays(m);if(d&&d<daysIn(m))left.append(el('small',plural(d,'day')+' in Singapore'))};
+  right.append(el('strong',money(f.total)),el('small',f.avg===null?(m<=thisMonth()&&f.days===0?'overseas all month':'booked so far'):fmt(f.avg)+' a day'));c.append(left,right);
   if(!tag){const bar=el('span',null,'tbar'),fill=el('i');fill.style.width=Math.max(f.total,0)/max*100+'%';bar.append(fill);c.append(bar)}
   c.onclick=()=>openMonth(m);return c};
  const mix=el('button',null,data.travel?'on':null);mix.id='mixCard';mix.type='button';mix.onclick=()=>{if(data.travel)yearPick=year;toMix()};
@@ -1367,14 +1454,13 @@ function renderHome(){
 function checkBox(id,items){const box=$(id),due=checksOn?items.filter(x=>x.check).sort((a,b)=>b.date.localeCompare(a.date)):[];
  box.hidden=!due.length||(id==='monthChecks'&&screen!=='main');box.firstElementChild.textContent='⚠️ '+due.length+' to check';
  if(box.hidden&&ckIn===id)ckIn='';const on=ckIn===id,again=()=>checkBox(id,items);if(on)[...ckSel].forEach(k=>due.some(x=>x.id===k)||ckSel.delete(k));
- const btn=(t,act,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=act;return b},start=x=>{if(selecting){stopSelect();render()}ckIn=id;ckSel.clear();if(x)ckSel.add(x.id);again()},top=el('div',null,'ckbar'),all=due.length>0&&due.every(x=>ckSel.has(x.id));
- if(on){const c=btn(ckSel.size?'Clear check ('+ckSel.size+')':'Clear check',()=>clearChecks(due.filter(x=>ckSel.has(x.id))),'ckgo');c.disabled=!ckSel.size;top.append(btn(all?'Select none':'Select all',()=>{ckSel.clear();if(!all)due.forEach(x=>ckSel.add(x.id));again()}),btn('Done',()=>{ckIn='';ckSel.clear();again()}),c)}
- else top.append(btn('Select',()=>start()));
- box.lastElementChild.replaceChildren(...(due.length?[top]:[]),...due.map(x=>{const b=hitRow(x);let t=0,held=false,at;
+ const btn=(t,act,cls)=>{const b=el('button',t,cls);b.type='button';b.onclick=act;return b},top=el('div',null,'ckbar'),all=due.length>0&&due.every(x=>ckSel.has(x.id));
+ if(on){const c=btn(ckSel.size?'Clear check ('+ckSel.size+')':'Clear check',()=>clearChecks(due.filter(x=>ckSel.has(x.id))),'ckgo');c.disabled=!ckSel.size;top.append(btn(all?'Clear':'Select all',()=>{ckSel.clear();if(!all)due.forEach(x=>ckSel.add(x.id));again()}),btn('Done',()=>{ckIn='';ckSel.clear();again()}),c)}
+ box.lastElementChild.replaceChildren(...(on&&due.length?[top]:[]),...due.map(x=>{const b=hitRow(x);let t=0,held=false,at;
   if(on){const y=ckSel.has(x.id);b.classList.toggle('sel',y);b.setAttribute('aria-pressed',y)}
   b.onclick=()=>{if(held){held=false;return}if(on){ckSel.has(x.id)?ckSel.delete(x.id):ckSel.add(x.id);again();return}if(selecting){stopSelect();render()}editEntry(x)};
   // press and hold starts selecting here too
-  const off=()=>clearTimeout(t);b.onpointerdown=e=>{if(on||!e.isPrimary||e.button)return;held=false;at=[e.clientX,e.clientY];off();t=setTimeout(()=>{held=true;navigator.vibrate?.(15);ckIn=id;ckSel.clear();ckSel.add(x.id);ckHeld=true;again()},500)};
+  const off=()=>clearTimeout(t);b.onpointerdown=e=>{if(on||!e.isPrimary||e.button)return;held=false;at=[e.clientX,e.clientY];off();t=setTimeout(()=>{held=true;navigator.vibrate?.(15);ckIn=id;ckSel.clear();ckSel.add(x.id);ckHeld=true;if(selecting){stopSelect();render()}else again()},500)};
   b.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10)off()};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault();return b}))}
 // letting go after a hold is not a tap on the redrawn row
 let ckHeld=false;document.addEventListener('pointerdown',()=>{ckHeld=false},true);document.addEventListener('click',e=>{if(ckHeld){ckHeld=false;e.stopPropagation();e.preventDefault()}},true);
@@ -1416,7 +1502,7 @@ function tipOpen(btn,text){const tip=$('stats');tipFor=btn;tip.hidden=!btn;Objec
  const box=tip.offsetParent.getBoundingClientRect(),i=btn.getBoundingClientRect(),w=tip.offsetWidth,mid=i.left+i.width/2-box.left,left=Math.max(0,Math.min(mid-w/2,box.width-w));
  tip.style.left=left+'px';tip.style.top=(i.top-box.top-tip.offsetHeight-6)+'px';tip.style.setProperty('--tip',(mid-left)+'px')}
 const dayText=()=>'Today, '+new Date(today()+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
-const TIPS={dayInfo:dayText,avgInfo:()=>'Average is the spend per day so far this month. It leaves out items excluded from daily metrics.'+(homeDays(month)===null?'':' It uses '+plural(figures(month).days,'day')+' in Singapore.')+' Tap the amount to set your days in Singapore.',budgetInfo:()=>'Budget for this month: '+money(budgetFor(month))+'. Tap the amount to change it.',salaryInfo:()=>'A new salary carries on to later months, except those you have already logged.',extraInfo:()=>'Such as a bonus, a gift or something you sold. It counts for this month only.'};
+const TIPS={calInfo:()=>'Tap or drag over the days you were overseas. Day trips, and the days you leave and return, count as Singapore. Only the average a day uses this.',dayInfo:dayText,avgInfo:()=>'Average is the spend per day so far this month. It leaves out items excluded from daily metrics.'+(homeDays(month)===null?'':' It uses '+plural(figures(month).days,'day')+' in Singapore.')+' Tap the amount to set your days in Singapore.',budgetInfo:()=>'Budget for this month: '+money(budgetFor(month))+'. Tap the amount to change it.',salaryInfo:()=>'A new salary carries on to later months, except those you have already logged.',extraInfo:()=>'Such as a bonus, a gift or something you sold. It counts for this month only.'};
 Object.keys(TIPS).forEach(id=>{const b=$(id),show=()=>tipOpen(b,TIPS[id]());
  b.onclick=()=>tipFor===b?tipOpen(null):show();
  // a mouse can simply hover; touch uses the tap above
@@ -1456,7 +1542,7 @@ $('setCatBtn').onclick=()=>{if($('newCatBox').parentNode===$('setCat')&&!$('newC
  $('setCat').append($('newCatBox'));catUI();$('cat').value=NEW;$('cat').onchange()};
 // payment methods: rename, reorder, remove and add
 let payArmed=null;
-const savePays=()=>{undo=null;store();payList();payEdit();render()};
+const savePays=()=>{undo=null;logWhy='rename';store();payList();payEdit();render()};
 function renamePay(old,name){
  if(!name||name===old){payEdit();return}
  if(name==='Not recorded'||pays().some(p=>p!==old&&p.toLowerCase()===name.toLowerCase())){payEdit();$('payErr').textContent='That name is already in use.';return}
@@ -1477,7 +1563,7 @@ $('payAdd').onclick=()=>{const n=$('payName').value.trim();if(!n){$('payErr').te
  $('splashOn').checked=read('home-trial-splash')!=='0';$('splashOn').onchange=()=>keep('home-trial-splash',$('splashOn').checked?'1':'0');
  $('checksOn').checked=checksOn;$('checksOn').onchange=()=>{checksOn=$('checksOn').checked;keep('home-trial-checks',checksOn?'1':'0');render()}}
 $('budget').onchange=()=>{const v=num($('budget').value);if(!(v>=0&&v<Infinity)){$('budget').value=data.budget||'';toast('Enter the budget as a number');return}const kept=setBudget(v);store();render();toast(kept?'Saved. Past months kept their budget':'Saved')};
-{const t=$('budgetLeft'),f=e=>{if(e?.target.closest('.info'))return;$('savings').open=$('budgetMore').open=true;$('monthBudget').scrollIntoView({block:'center'});$('monthBudget').focus({preventScroll:true})};t.tabIndex=0;t.setAttribute('role','button');$('budgetTile').onclick=f;{const a=$('tAvg'),g=()=>{$('savings').open=$('daysMore').open=true;$('daysMore').scrollIntoView({block:'center'})};a.tabIndex=0;a.setAttribute('role','button');a.style.cursor='pointer';a.onclick=g;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g()}}}t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+{const t=$('budgetLeft'),f=e=>{if(e?.target.closest('.info'))return;$('budgetMore').open=true;$('monthBudget').scrollIntoView({block:'center'});$('monthBudget').focus({preventScroll:true})};t.tabIndex=0;t.setAttribute('role','button');$('budgetTile').onclick=f;{const a=$('tAvg'),g=()=>{$('sgDays').open=true;$('sgDays').scrollIntoView({block:'center'})};a.tabIndex=0;a.setAttribute('role','button');a.style.cursor='pointer';a.onclick=g;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g()}}}t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
 payList();
 function closePick(){if($('newCatBox').parentNode===$('catEdit')){closeCats();catBoxHome.before($('newCatBox'));catUI()}$('catPage').hidden=true;document.body.style.overflow=''}
 function toForm(c){closePick();if(c){$('cat').value=c;lastCat=c;catFace()}openSheet()}
@@ -1535,7 +1621,7 @@ $('restoreGo').onclick=()=>{const d=backupData,empty=!data.items.length,by=(a,b)
  data.salary={...d.salary,...data.salary};{const l={...data.extraList};for(const m in d.extraInc||{})if(!(m in data.extraInc)&&Array.isArray(d.extraList?.[m]))l[m]=d.extraList[m].filter(x=>x&&x.amt>0).map(x=>({amt:+x.amt,note:String(x.note||'')}));data.extraList=l}data.extraInc={...d.extraInc,...data.extraInc};data.items=by(data.items,d.items);data.repeats=by(data.repeats,d.repeats);data.budget||=d.budget||0;if(d.budgets)data.budgets={...d.budgets,...data.budgets};data.rates={...d.rates,...data.rates};data.cash={...d.cash,...data.cash};
  data.cats=[...new Set([...(data.cats||[]),...(d.cats||[])])];data.catStyle={...d.catStyle,...data.catStyle};
  if(!data.travel&&d.travel&&isTravel(d.travel)){const n=readTravel(d.travel);data.travel={at:DATE.test(d.travel.at)?d.travel.at:today(),trips:n.trips,look:{...n.look,...d.travel.look},rates:{...d.travel.rates},pairs:{...d.travel.pairs}}}
- undo=null;endRestore();const ok=store();runRepeats();payList();payEdit();repeatsUI();$('budget').value=data.budget||'';catUI();render();expUI();travInfo();$('msg').textContent=ok?'Restored '+plural(d.items.length,'entry','entries')+'.':'This browser is out of space, so the restored entries will be lost when you close the page.'};
+ undo=null;endRestore();logWhy='restore';const ok=store();runRepeats();payList();payEdit();repeatsUI();$('budget').value=data.budget||'';catUI();render();expUI();travInfo();$('msg').textContent=ok?'Restored '+plural(d.items.length,'entry','entries')+'.':'This browser is out of space, so the restored entries will be lost when you close the page.'};
 
 /* style */
 const quiet=(id,name,bg,ink,mut,acc,line,on,dark)=>({id,name,style:'quiet',dark,vars:{bg,card:bg,ink,mut,line,acc,on,btn:acc,btnink:on,good:ink,refund:dark?'#7fcf86':'#22702a',bad:dark?'#ffab91':'#a8322a'},chip:[bg,acc,ink]});
@@ -1563,7 +1649,7 @@ function pickLook(l){applyLook(l);try{localStorage.setItem(LOOKKEY,l.id)}catch(e
 function lookUI(){$('lookName').textContent='· '+(lookNow.style==='bold'?'Bold':'Quiet')+', '+lookNow.name;[...$('styleTabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===lookNow.style));
  $('swatches').replaceChildren(...LOOKS.filter(l=>l.style===lookNow.style).map(l=>{const b=el('button'),sw=el('i');b.type='button';b.setAttribute('aria-pressed',l===lookNow);sw.style.background=l.chip[0];
   l.chip.slice(1).forEach(c=>{const d=el('b');d.style.background=c;sw.append(d)});b.append(sw,l.name);b.onclick=()=>pickLook(l);return b}))}
-function openSettings(){lookUI();expUI();endRestore();travInfo();repeatsUI();payEdit();$('defPay').value=defPay();$('budget').value=data.budget||'';$('msg').textContent='';['styleBox','genBox','budBox','catsBox','payBox','travBox','expBox'].forEach(i=>$(i).open=false);$('lookPage').hidden=false;$('lookPage').scrollTop=0;document.body.style.overflow='hidden'}
+function openSettings(){logShow=20;logOpen=logArm=0;logSure=false;logUI();lookUI();expUI();endRestore();travInfo();repeatsUI();payEdit();$('defPay').value=defPay();$('budget').value=data.budget||'';$('msg').textContent='';['styleBox','genBox','budBox','catsBox','payBox','travBox','logBox','expBox'].forEach(i=>$(i).open=false);$('lookPage').hidden=false;$('lookPage').scrollTop=0;document.body.style.overflow='hidden'}
 $('lookDone').onclick=()=>{homeCats();payArmed=null;$('lookPage').hidden=true;document.body.style.overflow='';render()};
 [...$('styleTabs').children].forEach(b=>b.onclick=()=>pickLook(LOOKS.find(l=>l.id===lastOf[b.dataset.s])));
 applyLook(lookNow);
@@ -1613,6 +1699,7 @@ window.claude?.hot?.snapshot?.(()=>({view,screen,month,scope,yearPick,yearPane,m
 function start(s){resetForm();
  if(s?.f){({view,screen,month,scope,yearPick,yearPane,mixPane}=s);$('q').value=s.q||'';render();paint();if(s.sheet){editing=s.editing;F.forEach((i,n)=>$(i).value=s.f[n]??'');if($('pay').value==='Credit card'&&!pays().includes('Credit card'))$('pay').value='Credit';TICKS.forEach((i,n)=>$(i).checked=s.ticks[n]);if($('cat').selectedIndex<0||$('cat').value===NEW)$('cat').value='Uncategorised';catFace();refundUI();detailsUI();repeatUI();spreadUI();payUI($('pay').value);rateTyped=!!$('rate').value;rateUI();openSheet()}}
  else{render();paint()}}
+logSnap=logState();
 // bills that fell due while the app was closed
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&runRepeats()){render();paint()}});
 runRepeats();
