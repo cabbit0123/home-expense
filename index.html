@@ -464,6 +464,7 @@ html body .chips.curpick{display:none}
 .addmonth{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0}html body .addmonth select{width:auto;min-height:0;height:34px;margin:0;padding:0 8px;font-size:14px}html body .addmonth button{flex:0 0 auto;min-height:0;height:34px;padding:0 14px;font-size:13px}html body button.addlink{border:0;background:none;color:var(--acc);font-weight:600;font-size:13px}#dropMonth{display:block;margin:6px auto 0}
 html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;margin-top:8px;color:#d0473a;text-decoration-color:#d0473a}#travDrop[hidden]{display:none}
 .mark{display:inline-block;font-style:normal;color:var(--acc);vertical-align:-2px}.mark svg{display:block;height:15px}.mark.bird svg{width:22px}.mark.plane svg{width:16px}
+.mark.plane{color:var(--trav)}
 </style>
 </head>
 <body>
@@ -1874,7 +1875,8 @@ const LOOKS=[
 let lookNow;try{lookNow=LOOKS.find(l=>l.id===localStorage.getItem(LOOKKEY))}catch(e){}
 lookNow??=LOOKS.find(l=>l.id==='sky');
 const lastOf={quiet:'blue',bold:'sky'};
-function applyLook(l){lookNow=l;lastOf[l.style]=l.id;const r=document.documentElement;r.dataset.style=l.style;r.dataset.look=l.id;r.style.colorScheme=l.dark?'dark':'light';
+const TRAV={blue:'#e07a00',sage:'#b7791f',terracotta:'#2f7a8c',plum:'#c2850c',night:'#ffb36b',sky:'#0a6cf0',forest:'#5c9e1e',purple:'#86a010',electric:'#8a9e00',magenta:'#d18f00',yellow:'#d99a00',midnight:'#f2664a'};
+function applyLook(l){document.documentElement.style.setProperty('--trav',TRAV[l.id]||'#f0a202');lookNow=l;lastOf[l.style]=l.id;const r=document.documentElement;r.dataset.style=l.style;r.dataset.look=l.id;r.style.colorScheme=l.dark?'dark':'light';
  Object.entries(l.vars).forEach(([k,v])=>r.style.setProperty('--'+k,v));r.style.setProperty('--hfont',l.style==='bold'?"'Space Grotesk',system-ui,sans-serif":"Inter,system-ui,sans-serif");
  document.body.style.fontFamily='Inter,system-ui,sans-serif'}
 function pickLook(l){applyLook(l);try{localStorage.setItem(LOOKKEY,l.id)}catch(e){}lookUI()}
