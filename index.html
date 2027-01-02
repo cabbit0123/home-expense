@@ -472,6 +472,7 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
 #foundOnly{margin:6px 0}#foundOnly[hidden],#foundMore[hidden]{display:none}#foundMore{display:block;margin:10px auto}
 html body #showMonth{margin:0 8px 0 auto;width:auto;flex:0 0 auto;border:0;background:none;min-height:0;padding:4px 0;font-size:13px;color:var(--acc);text-decoration:underline}html body #showMonth[hidden]{display:none}
 .yrsave{font:700 17px var(--hfont);margin-top:6px}html body .excl summary{display:list-item;list-style:inside disclosure-closed;cursor:pointer;font-size:14px;font-weight:600;padding:11px 0}html body .excl[open] summary{list-style-type:disclosure-open}.excl>.mut{margin:0 0 6px;font-size:12px}#monthExcl:not(:empty),.statview section>.excl{border-top:1px solid var(--line)}.statview section>.excl{margin-top:10px}.statview section>.excl summary{padding-bottom:2px}.statview section>.excl[open] summary{padding-bottom:8px}
+html body #sheet #repeatBox #every:has(~#weeksBox:not([hidden])),html body #sheet #weeksBox{flex:1 1 calc(50% - 3px);width:0}#weeksBox{display:inline-flex;align-items:center;gap:4px;font-size:13px}#weeksBox[hidden]{display:none}html body #weeksBox input{width:52px;min-width:0;margin:0;padding:4px 6px;min-height:0;height:34px;text-align:center}
 </style>
 </head>
 <body>
@@ -566,7 +567,7 @@ html body #showMonth{margin:0 8px 0 auto;width:auto;flex:0 0 auto;border:0;backg
   </div>
   <div class="ticks"><div class="tickrow"><label><input type="checkbox" id="spread">Spread over time</label><label><input type="checkbox" id="repeat">Repeat</label><label id="checkLab"><input type="checkbox" id="toCheck" aria-label="Check this later">⚠️ Check</label></div>
   <div id="spreadBox" hidden><input type="hidden" id="spreadBy" value="days"><div class="spreadby" role="group" aria-label="Spread by"><button type="button" id="byDays">Days</button><button type="button" id="byMonths">Months</button></div><label for="days" id="spreadLab" class="quiet">How many days?</label><div class="stepper"><button type="button" id="daysLess" aria-label="One day fewer">−</button><input id="days" type="number" readonly min="2" max="731"><button type="button" id="daysMore" aria-label="One day more">+</button></div><div class="mut" id="spreadHint" style="margin-top:4px"></div></div>
-  <div id="repeatBox" hidden><label for="every">How often</label><select id="every"><option value="1">Every month</option><option value="12">Every year</option></select><label for="until">until</label><input id="until" type="date"><div class="mut" style="margin-top:4px">Leave the date blank to keep repeating.</div></div>
+  <div id="repeatBox" hidden><label for="every">How often</label><select id="every"><option value="1">Every month</option><option value="12">Every year</option><option value="w">Every X weeks</option></select><span id="weeksBox" hidden><input id="weeks" type="number" inputmode="numeric" value="4" aria-label="Number of weeks"> weeks</span><label for="until">until</label><input id="until" type="date"><div class="mut" style="margin-top:4px">Leave the date blank to keep repeating.</div></div>
   </div>
   <div id="newCatBox" hidden><b id="catBoxTitle" aria-hidden="true">Add a category</b><button type="button" id="closeCatBox" aria-label="Close">✕</button><label for="newCat" id="catLabel" class="quiet">New category: emoji and name</label><div class="row"><input id="newEmoji" aria-label="Choose an emoji" placeholder="🙂" maxlength="16" autocomplete="off" inputmode="none" style="flex:0 0 58px;text-align:center"><input id="newCat" maxlength="30" placeholder="Category Name"><button type="button" id="addCat" style="flex:0 0 auto">Add</button></div>
    <div id="emojiGrid" role="group" aria-label="Emoji" hidden></div>
@@ -973,7 +974,7 @@ const logCut=k=>{const i=k.indexOf('|');return [k.slice(0,i),k.slice(i+1)]};
 function logNow(e){const s=logState();let back=true,moved=false;e.ch.forEach(([k,a,h])=>{const g=logCut(k)[0],c=s.get(k)?.[0],o=a==null?undefined:logNorm(g==='repeats'?{...a,next:undefined}:a);if(c!==o){back=false;if(logHash(c)!==h)moved=true}});return {back,moved}}
 function logUndo(e){const before=new Map(data.repeats.map(r=>[r.id,r]));
  e.ch.forEach(([k,a])=>{const [g,id]=logCut(k),v=a==null?undefined:JSON.parse(JSON.stringify(a));
-  if(g==='items'||g==='repeats'){const i=data[g].findIndex(x=>x.id===id);if(g==='repeats'&&v&&before.has(id)&&(before.get(id).every||1)===(v.every||1))v.next=before.get(id).next;
+  if(g==='items'||g==='repeats'){const i=data[g].findIndex(x=>x.id===id);if(g==='repeats'&&v&&before.has(id)&&(before.get(id).every||1)===(v.every||1)&&before.get(id).weeks===v.weeks)v.next=before.get(id).next;
    if(v===undefined){if(i>=0)data[g].splice(i,1)}else if(i>=0)data[g][i]=v;else data[g].push(v)}
   else if(LOGONE.includes(g)){if(v===undefined){if(g==='budget')data.budget=0;else delete data[g]}else data[g]=v}
   else if(v===undefined){if(data[g])delete data[g][id]}else(data[g]??={})[id]=v});
@@ -995,22 +996,24 @@ function logUI(){const box=$('logList'),l=logRead(),out=[];let day='',card;
  else{const f=el('div',null,'logfoot');if(l.length>logShow){const m=el('button','Show more','golink');m.type='button';m.onclick=()=>{logShow+=40;logUI()};f.append(m)}
   const c=el('button',logSure?'Tap to confirm':'Clear list','golink');c.type='button';c.onclick=()=>{if(!logSure){logSure=true;logUI();return}logSure=false;localStorage.removeItem(LOGKEY);logUI();toast('List cleared')};f.append(c);out.push(f)}
  box.replaceChildren(...out)}
-function runRepeats(){let added=0;data.repeats.forEach(r=>{for(let n=0;n<240&&dayIn(r.next,r.day)<=today()&&!(r.until&&dayIn(r.next,r.day)>r.until);n++){const id=r.id+'-'+r.next;
-  if(!data.items.some(x=>x.id===id)){{const {spread,...t}=r.t,date=dayIn(r.next,r.day),end=t.months>1?monthOn(date,t.months-1):spread>1?new Date(Date.parse(date)+(spread-1)*DAY).toISOString().slice(0,10):'';data.items.push({...t,id,date,repeat:r.id,...(end?{end}:{})})}added++}r.next=nextMonth(r.next,r.every||1)}});
+function runRepeats(){let added=0;data.repeats.forEach(r=>{for(let n=0;n<240&&dueOf(r)<=today()&&!(r.until&&dueOf(r)>r.until);n++){const id=r.id+'-'+r.next;
+  if(!data.items.some(x=>x.id===id)){{const {spread,...t}=r.t,date=dueOf(r),end=t.months>1?monthOn(date,t.months-1):spread>1?new Date(Date.parse(date)+(spread-1)*DAY).toISOString().slice(0,10):'';data.items.push({...t,id,date,repeat:r.id,...(end?{end}:{})})}added++}r.next=r.weeks?laterBy(r.next,7*r.weeks):nextMonth(r.next,r.every||1)}});
  if(added){logWhy='repeat';store()}return added}
 const template=x=>({amt:x.amt,cur:x.cur,rate:x.rate,cat:x.cat,pay:x.pay,note:x.note,extra:x.extra,...(x.details?{details:x.details}:{}),...(x.refund?{refund:true}:{}),...(x.place?{place:x.place}:{}),...(x.sub?{sub:x.sub}:{}),...(x.months>1?{months:x.months}:span(x)>1?{spread:span(x)}:{})});
 const ruleOf=x=>data.repeats.find(r=>r.id===x.repeat);
+function laterBy(d,days){return new Date(Date.parse(d)+days*86400000).toISOString().slice(0,10)}
+function dueOf(r){return r.weeks?r.next:dayIn(r.next,r.day)}
 // shown beside entries that come from a repeating bill, including one since stopped
-const repeatMark=x=>x.repeat?'🔁 '+(!ruleOf(x)?'Repeated':ruleOf(x).every===12?'Yearly':'Monthly')+' · ':'';
+const repeatMark=x=>x.repeat?'🔁 '+(!ruleOf(x)?'Repeated':ruleOf(x).weeks?(ruleOf(x).weeks===1?'Weekly':'Every '+ruleOf(x).weeks+' weeks'):ruleOf(x).every===12?'Yearly':'Monthly')+' · ':'';
 // the list lives on the Bills tab of Stats, which render() draws again
 function repeatsUI(){}
-const billEnded=r=>!!r.until&&dayIn(r.next,r.day)>r.until;
+const billEnded=r=>!!r.until&&dueOf(r)>r.until;
 function billsPane(){
  const sec=(title,...kids)=>{const s=el('section',null,'bills'),h=el('h2',title);s.append(h,...kids);return s};
- const on=data.repeats.filter(r=>!billEnded(r)),month=on.reduce((a,r)=>a+home(r.t)/(r.every===12?12:1),0);
- const rows=[...data.repeats].sort((a,b)=>billEnded(a)-billEnded(b)||dayIn(a.next,a.day).localeCompare(dayIn(b.next,b.day))).map(r=>{const d=el('div',null,'line'),a=el('span'),side=el('span',null,'billside'),b=el('button','Stop','bad'),next=dayIn(r.next,r.day);b.type='button';
+ const on=data.repeats.filter(r=>!billEnded(r)),month=on.reduce((a,r)=>a+home(r.t)*(r.weeks?52/r.weeks/12:r.every===12?1/12:1),0);
+ const rows=[...data.repeats].sort((a,b)=>billEnded(a)-billEnded(b)||dueOf(a).localeCompare(dueOf(b))).map(r=>{const d=el('div',null,'line'),a=el('span'),side=el('span',null,'billside'),b=el('button','Stop','bad'),next=dueOf(r);b.type='button';
   a.append(el('b',look(r.t.cat)[0]+'\u2002'+(r.t.note||r.t.cat)),el('div',(billEnded(r)?'Ended '+nice(r.until):'Next '+nice(next)+(r.until?' · until '+nice(r.until):''))+(r.t.months>1?' · spread over '+r.t.months+' months':r.t.spread>1?' · spread over '+r.t.spread+' days':''),'mut'));
-  side.append(el('span',money(r.t.amt,r.t.cur)),el('small',r.every===12?'a year':'a month'));
+  side.append(el('span',money(r.t.amt,r.t.cur)),el('small',r.weeks?(r.weeks===1?'a week':'per '+r.weeks+' weeks'):r.every===12?'a year':'a month'));
   b.onclick=()=>{if(b.textContent==='Stop'){b.textContent='Tap to confirm';return}data.repeats=data.repeats.filter(x=>x!==r);store();render();toast('Stopped repeating')};d.append(a,side,b);return d});
  const totals=el('div',null,'billsum');if(on.length)[['A month',month],['A year',month*12]].forEach(([k,v])=>{const c=el('div');c.append(el('span',k,'mut'),el('b',money(v)));totals.append(c)});
  const out=sec('Repeating bills',...(on.length?[totals]:[]),...(rows.length?rows:[el('div','None yet. Tick "Repeat" when you add a bill.','mut')]));
@@ -1216,7 +1219,8 @@ function spreadUI(){const on=$('spread').checked,t=trip(),a=num($('amt').value),
  $('spreadHint').textContent=n?(byMonths()?n+' months, until ':n+' days, until ')+new Date(lastDay(from,n)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+(a>0&&r>0&&r<Infinity?' · '+money(a*r/n)+' a '+unit:''):''}
 function refundUI(){$('save').textContent=$('refund').checked?'Save refund':'Save'}
 function detailsUI(open=!!$('details').value){$('details').hidden=!open;$('addDetails').setAttribute('aria-expanded',open);$('addDetails').classList.toggle('has',!!$('details').value)}
-function repeatUI(){$('repeatBox').hidden=!$('repeat').checked}
+function repeatUI(){$('repeatBox').hidden=!$('repeat').checked;$('weeksBox').hidden=$('every').value!=='w'}
+$('every').addEventListener('change',repeatUI);
 let checkByHand=false;$('toCheck').addEventListener('change',()=>{checkByHand=true});
 const ISO='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 let regions;try{regions=new Intl.DisplayNames(['en-GB'],{type:'region'})}catch(e){}
@@ -1254,8 +1258,8 @@ const MARKS={'\uE001':['bird','0 0 90 60','<path d="M46 32Q40 10 18 4Q28 24 34 3
 function drawMarks(root){const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];for(let n=walk.nextNode();n;n=walk.nextNode())if(/[\uE001\uE002]/.test(n.data)&&n.parentNode.nodeName!=='SCRIPT')found.push(n);
  found.forEach(n=>n.replaceWith(...n.data.split(/([\uE001\uE002])/).filter(Boolean).map(t=>{const m=MARKS[t];if(!m)return document.createTextNode(t);const i=document.createElement('i');i.className='mark '+m[0];i.setAttribute('role','img');i.setAttribute('aria-label',m[0]==='bird'?'Home':'Travel');i.innerHTML='<svg viewBox="'+m[1]+'" fill="currentColor" aria-hidden="true">'+m[2]+'</svg>';return i})))}
 new MutationObserver(()=>drawMarks(document.body)).observe(document.body,{childList:true,subtree:true});
-function resetForm(){$('showMonth').hidden=true;$('sub').value='';$('spreadBy').value='days';placeSet('');editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
-function editEntry(x){$('showMonth').hidden=true;$('sub').value=x.sub||'';placeSet(x.place);editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('spreadBy').value=x.months>1?'months':'days';$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
+function resetForm(){$('showMonth').hidden=true;$('sub').value='';$('spreadBy').value='days';placeSet('');editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';$('weeks').value=4;repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
+function editEntry(x){$('showMonth').hidden=true;$('sub').value=x.sub||'';placeSet(x.place);editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.weeks?'w':rule?.every||1;$('weeks').value=rule?.weeks||4;repeatUI();$('spread').checked=span(x)>1;$('spreadBy').value=x.months>1?'months':'days';$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
 $('repeat').onchange=()=>{yearlyIf();repeatUI()};
 $('spread').onchange=()=>{yearlyIf();spreadUI()};
 // something spread over months repeats every year, not every month
@@ -1296,21 +1300,28 @@ $('add').onsubmit=e=>{e.preventDefault();const cur=$('cur').value,amt=num($('amt
   item.end=lastDay(item.date,n);if(byMonths())item.months=n}
  let rule=old&&ruleOf(old);
  const until=$('until').value;
- if($('repeat').checked&&until&&until<item.date){$('err').textContent='The end date is before the first payment.';return}
- if($('repeat').checked&&item.months&&$('every').value==='1'){$('err').textContent='Something spread over months can only repeat every year.';return}
+ if($('repeat').checked&&until&&until<[item.date,...(rule?data.items.filter(x=>x.repeat===rule.id&&x.id!==item.id).map(x=>x.date):[])].sort()[0]){$('err').textContent='The end date is before the first payment.';return}
+ if($('repeat').checked&&item.months&&$('every').value!=='12'){$('err').textContent='Something spread over months can only repeat every year.';return}
  if($('repeat').checked){
-  const every=+$('every').value;
+  const wk=$('every').value==='w'?Number($('weeks').value):0,every=wk?1:+$('every').value;
+  if($('every').value==='w'&&!(Number.isInteger(wk)&&wk>=1&&wk<=52)){$('err').textContent='Enter the number of weeks, from 1 to 52.';return}
   if(rule){
    // a new frequency counts on from the latest payment already made
-   if((rule.every||1)!==every){const last=[item.date,...data.items.filter(x=>x.repeat===rule.id&&x.id!==item.id).map(x=>x.date)].sort().pop();rule.next=nextMonth(last.slice(0,7),every);rule.every=every}rule.t=template(item);if(old.date!==item.date)rule.day=+item.date.slice(8)}
-  else{rule={id:'r'+uid(),day:+item.date.slice(8),every,next:nextMonth(item.date.slice(0,7),every),t:template(item)};data.repeats.push(rule)}
+   const dates=[item.date,...data.items.filter(x=>x.repeat===rule.id&&x.id!==item.id).map(x=>x.date)].sort(),last=dates[dates.length-1];
+   if((rule.weeks||0)!==wk||(!wk&&(rule.every||1)!==every)){
+    if(wk){rule.weeks=wk;delete rule.every;rule.next=laterBy(last,7*wk)}else{delete rule.weeks;rule.every=every;rule.next=nextMonth(last.slice(0,7),every)}}
+   else if(wk&&old.date!==item.date&&item.date===last)rule.next=laterBy(last,7*wk);
+   rule.t=template(item);if(old.date!==item.date)rule.day=+item.date.slice(8)}
+  else{rule={id:'r'+uid(),day:+item.date.slice(8),...(wk?{weeks:wk,next:laterBy(item.date,7*wk)}:{every,next:nextMonth(item.date.slice(0,7),every)}),t:template(item)};data.repeats.push(rule)}
   if(until)rule.until=until;else delete rule.until;
   item.repeat=rule.id}
  else if(rule)data.repeats=data.repeats.filter(r=>r!==rule);
  const i=data.items.findIndex(x=>x.id===item.id);i<0?data.items.push(item):data.items[i]=item;
+ let cut=0;if(item.repeat&&until){const late=data.items.filter(x=>x.repeat===item.repeat&&x.date>until);cut=late.length;
+  if(cut){data.items=data.items.filter(x=>!late.includes(x));const m=late.map(x=>rule.weeks?x.date:x.date.slice(0,7)).sort()[0];if(m<rule.next)rule.next=m}}
  if(cur!==HOME&&(!editing||!data.rates[cur])&&!(item.pay==='Cash'&&data.cash&&data.cash[cur]&&data.cash[cur].rate===rate))data.rates[cur]=rate;
  if(!old){data.lastCur=cur;data.curDay={day:today(),cur,place:item.place||''}}
- month=item.date.slice(0,7);undo=null;const saved=store();runRepeats();resetForm();closeSheet();render();paint();toast(!saved?'Not saved: this browser is out of space':checksOn&&item.check?'Saved, marked to check':old?'Changes saved':'Saved')};
+ month=item.date.slice(0,7);undo=null;const saved=store();runRepeats();resetForm();closeSheet();render();paint();toast(!saved?'Not saved: this browser is out of space':checksOn&&item.check?'Saved, marked to check':cut?plural(cut,'later entry','later entries')+' removed':old?'Changes saved':'Saved')};
 
 /* history rows */
 const dayMonth=shortDay;
@@ -1971,7 +1982,7 @@ function paint(){
  barUI()}
 
 // an update to the page puts back where you were and what you had typed
-const F=['sub','spreadBy','place','amt','cur','rate','cat','pay','date','note','days','details','every','until'],TICKS=['toCheck','extra','refund','repeat','spread'];
+const F=['weeks','sub','spreadBy','place','amt','cur','rate','cat','pay','date','note','days','details','every','until'],TICKS=['toCheck','extra','refund','repeat','spread'];
 window.claude?.hot?.snapshot?.(()=>({view,screen,month,scope,yearPick,yearPane,mixPane,editing,sheet:!$('sheet').hidden,q:$('q').value,ticks:TICKS.map(i=>$(i).checked),f:F.map(i=>$(i).value)}));
 function start(s){resetForm();
  if(s?.f){({view,screen,month,scope,yearPick,yearPane,mixPane}=s);$('q').value=s.q||'';render();paint();if(s.sheet){editing=s.editing;F.forEach((i,n)=>$(i).value=s.f[n]??'');placeSet($('place').value);if($('pay').value==='Credit card'&&!pays().includes('Credit card'))$('pay').value='Credit';TICKS.forEach((i,n)=>$(i).checked=s.ticks[n]);if($('cat').selectedIndex<0||$('cat').value===NEW)$('cat').value='Uncategorised';catFace();subUI();refundUI();detailsUI();repeatUI();spreadUI();payUI($('pay').value);rateTyped=!!$('rate').value;rateUI();openSheet()}}
