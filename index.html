@@ -469,6 +469,8 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
 .remind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin:0 0 10px;font-size:14px;font-weight:600}.remind>div{flex:0 0 100%}.remind b,.remind span{display:block}.remind span{font-weight:400;font-size:12px;color:var(--mut)}html body .remind button{flex:0 0 auto;width:auto;min-height:0;height:34px;margin:0;padding:0 12px;font-size:13px}html body .remind button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .mtable th small{display:block;font-size:11px;font-weight:400}
 .exprow{display:flex;gap:8px}html body .exprow select{flex:1;min-width:0;width:auto}html body .expboth{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}html body .expboth[hidden]{display:none}html body .expboth input{width:18px;height:18px;min-height:0;margin:0;flex:0 0 auto}.exprow select:disabled{opacity:.5}
+#foundOnly{margin:6px 0}#foundOnly[hidden],#foundMore[hidden]{display:none}#foundMore{display:block;margin:10px auto}
+html body #showMonth{margin:0 8px 0 auto;width:auto;flex:0 0 auto;border:0;background:none;min-height:0;padding:4px 0;font-size:13px;color:var(--acc);text-decoration:underline}html body #showMonth[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -537,7 +539,7 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
 <div id="findBox" hidden>
  <div class="chips" id="findScope"></div>
  <div class="searchrow"><input type="search" id="q" placeholder="🔍 Search all expenses" aria-label="Search all expenses" autocomplete="off"></div>
- <section id="found" hidden><div class="mut" id="foundCount" role="status"></div><div id="foundTag" hidden></div><div id="foundList"></div></section>
+ <section id="found" hidden><div class="mut" id="foundCount" role="status"></div><div class="chips" id="foundOnly" hidden></div><div id="foundTag" hidden></div><div id="foundList"></div><button type="button" id="foundMore" class="allmore" hidden></button></section>
 </div>
 <div class="page" id="catPage" role="dialog" aria-modal="true" aria-labelledby="catTitle" style="z-index:4" hidden><div class="inner">
  <div class="top backtop"><button type="button" id="catClose" aria-label="Cancel">✕</button><h2 id="catTitle">Choose a category</h2></div>
@@ -546,7 +548,7 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
  <div id="catEdit"></div>
 </div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden><div class="inner">
- <div class="top"><h2 id="formTitle">Add expense</h2><button type="button" id="close" aria-label="Cancel">✕</button></div>
+ <div class="top"><h2 id="formTitle">Add expense</h2><button type="button" id="showMonth" hidden>Show in month</button><button type="button" id="close" aria-label="Cancel">✕</button></div>
  <form id="add"><div class="upper"><div class="money">
   <div class="amount"><div class="curbox"><input id="curFind" aria-label="Currency" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="combobox" aria-controls="curList" aria-expanded="false"><select id="cur" tabindex="-1" aria-hidden="true"></select></div><input id="amt" inputmode="none" placeholder="0" aria-label="Amount" autocomplete="off"></div>
   <div id="curList" role="listbox" hidden></div>
@@ -1251,8 +1253,8 @@ const MARKS={'\uE001':['bird','0 0 90 60','<path d="M46 32Q40 10 18 4Q28 24 34 3
 function drawMarks(root){const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];for(let n=walk.nextNode();n;n=walk.nextNode())if(/[\uE001\uE002]/.test(n.data)&&n.parentNode.nodeName!=='SCRIPT')found.push(n);
  found.forEach(n=>n.replaceWith(...n.data.split(/([\uE001\uE002])/).filter(Boolean).map(t=>{const m=MARKS[t];if(!m)return document.createTextNode(t);const i=document.createElement('i');i.className='mark '+m[0];i.setAttribute('role','img');i.setAttribute('aria-label',m[0]==='bird'?'Home':'Travel');i.innerHTML='<svg viewBox="'+m[1]+'" fill="currentColor" aria-hidden="true">'+m[2]+'</svg>';return i})))}
 new MutationObserver(()=>drawMarks(document.body)).observe(document.body,{childList:true,subtree:true});
-function resetForm(){$('sub').value='';$('spreadBy').value='days';placeSet('');editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
-function editEntry(x){$('sub').value=x.sub||'';placeSet(x.place);editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('spreadBy').value=x.months>1?'months':'days';$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
+function resetForm(){$('showMonth').hidden=true;$('sub').value='';$('spreadBy').value='days';placeSet('');editing=null;checkByHand=false;closeCats();catUI('Uncategorised');$('amt').value=$('note').value=$('details').value='';detailsUI();$('toCheck').checked=$('extra').checked=$('refund').checked=$('repeat').checked=$('spread').checked=false;refundUI();$('days').value=$('until').value='';$('every').value='1';repeatUI();$('date').value=today();$('formTitle').textContent='Add expense';$('err').textContent='';rateOpen=false;$('cur').value=HOME;payUI();$('cashPanel').hidden=true;autoRate();spreadUI();refreshRate()}
+function editEntry(x){$('showMonth').hidden=true;$('sub').value=x.sub||'';placeSet(x.place);editing=x.id;checkByHand=false;const rule=ruleOf(x);$('amt').value=x.amt||'';keepCur($('cur'),x.cur);$('cur').value=x.cur;savedRate(x);$('cashPanel').hidden=true;catUI(x.cat);payUI(x.pay||'');$('date').value=x.date;$('note').value=x.note||'';$('details').value=x.details||'';detailsUI();$('extra').checked=!!x.extra;$('toCheck').checked=!!x.check;$('refund').checked=!!x.refund;refundUI();$('repeat').checked=!!rule;$('until').value=rule?.until||'';$('every').value=rule?.every||1;repeatUI();$('spread').checked=span(x)>1;$('spreadBy').value=x.months>1?'months':'days';$('days').value=span(x)>1?span(x):'';spreadUI();$('formTitle').textContent='Edit expense';$('err').textContent='';rateOpen=false;rateUI();openSheet()}
 $('repeat').onchange=()=>{yearlyIf();repeatUI()};
 $('spread').onchange=()=>{yearlyIf();spreadUI()};
 // something spread over months repeats every year, not every month
@@ -1648,8 +1650,8 @@ function renderHome(){
  const card=(m,tag)=>{const f=figures(m),c=el('button',null,'card tcard'+(tag==='This month'?' soon':'')),left=el('span'),right=el('span',null,'r'),s=firstIncome()?savedIn([m]):null,mb=budgetFor(m),budget=mb-f.counted;c.type='button';
   if(tag)left.append(el('small',tag));
   left.append(el('b',monthName(m)));
-  const count=new Set(f.rows.map(r=>r.x.id)).size,empty=!tag&&!count,away=homeDays(m)===0;const notes=[empty?(away?'Overseas all month':'No spending'):tag==='This month'&&mb?(budget<-0.005?fmt(round0(-budget))+' over budget':fmt(round0(budget))+' left of '+fmt(round0(mb))):plural(count,'expense')];if(s!==null&&m<now)notes.push(s<-0.005?'over by '+fmt(round0(-s)):'saved '+fmt(round0(s)));left.append(el('small',notes.join(' · ')));{const d=homeDays(m);if(d&&d<daysIn(m))left.append(el('small',plural(d,'day')+' '+atHome()))};
-  right.append(el('strong',money(round0(f.total))),el('small',empty?'':f.avg===null?(m<=thisMonth()&&f.days===0?'overseas all month':'booked so far'):fmt(round0(f.avg))+' a day'));c.append(left,right);
+  const count=new Set(f.rows.map(r=>r.x.id)).size,empty=!tag&&!count,away=homeDays(m)===0;const notes=[empty?(away?'Overseas all month':'No spending'):tag==='This month'&&mb?(budget<-0.005?fmt(round0(-budget))+' over budget':fmt(round0(budget))+' left of '+fmt(round0(mb))):plural(count,'expense')];if(s!==null&&m<now)notes.push(s<-0.005?'over by '+fmt(round0(-s)):'saved '+fmt(round0(s)));left.append(el('small',notes.join(' · ')));{const d=homeDays(m)??daysIn(m),t=d<daysIn(m)?(d?plural(d,'day')+' '+atHome():empty||m>=now?'':'Overseas all month'):m<now?'In'+atHome().slice(2)+' all month':'';if(t)left.append(el('small',t))};
+  right.append(el('strong',money(round0(f.total))),el('small',empty?'':f.avg===null?(m<now&&f.days===0?'':m===now&&f.days===0?'overseas all month':'booked so far'):fmt(round0(f.avg))+' a day'));c.append(left,right);
   if(!tag){const bar=el('span',null,'tbar'),fill=el('i');fill.style.width=Math.max(f.total,0)/max*100+'%';bar.append(fill);c.append(bar)}
   c.onclick=()=>openMonth(m);return c};
  const mix=el('button',null,data.travel?'on':null);mix.id='mixCard';mix.type='button';mix.onclick=()=>{if(data.travel)yearPick=year;toMix()};
@@ -1737,12 +1739,19 @@ function hitRow(x,words=[]){const b=el('button',null,'item hit'),a=el('span'),pr
  const low=(x.details||'').toLowerCase(),w=words.find(w=>low.includes(w));
  if(w){const line=x.details.split('\n').find(l=>l.toLowerCase().includes(w))||x.details,from=Math.max(0,line.toLowerCase().indexOf(w)-30);a.append(el('div','📝 '+(from?'…':'')+line.slice(from,from+80)+(line.length>from+80?'…':''),'mut'))}
  b.append(ic,a,price);if(checksOn&&x.check){b.classList.add('check');a.append(el('div','⚠️ To check','tag'))}return b}
+let foundQ='',foundShown=100,foundTagged=false;
 function search(){const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
  $('found').hidden=!words.length;if(!words.length){$('foundList').replaceChildren();return}
- const hits=data.items.filter(x=>!(oneMonth&&view==='month')||datesOf(x).some(d=>d.startsWith(month))).filter(x=>{const text=[x.note,x.details,x.refund?'refund':'',x.cat,subOf(x),x.pay,flagOf(x)&&country(x.place),x.cur,names?names.of(x.cur):'',x.date,monthName(x.date.slice(0,7))].join(' ').toLowerCase();return words.every(w=>text.includes(w))}).sort((a,b)=>b.date.localeCompare(a.date));
- $('foundCount').textContent=(hits.length?plural(hits.length,'entry','entries'):'No entries match.')+(hits.length>100?', showing the newest 100':'');
- tagUI(hits);
- $('foundList').replaceChildren(...(tagPick?tagCan(hits,tagPick.k):hits.slice(0,100)).map(x=>{const b=hitRow(x,words);if(!tagPick){b.onclick=()=>openHit(x);return b}
+ let hits=data.items.filter(x=>!(oneMonth&&view==='month')||datesOf(x).some(d=>d.startsWith(month))).filter(x=>{const text=[x.note,x.details,x.refund?'refund':'',x.cat,subOf(x),x.pay,flagOf(x)&&country(x.place),x.cur,names?names.of(x.cur):'',x.date,monthName(x.date.slice(0,7))].join(' ').toLowerCase();return words.every(w=>text.includes(w))}).sort((a,b)=>b.date.localeCompare(a.date));
+ const q=$('q').value;if(q!==foundQ){foundQ=q;foundShown=100;foundTagged=false}
+ const tagged=hits.filter(x=>{const t=subOf(x).toLowerCase();return t&&words.every(w=>t.includes(w))}),mixed=tagged.length>0&&tagged.length<hits.length,only=$('foundOnly');
+ only.hidden=!mixed;if(!mixed)foundTagged=false;
+ if(mixed){const names=[...new Set(tagged.map(subOf))],chip=(t,v)=>{const b=el('button',t);b.type='button';b.setAttribute('aria-pressed',foundTagged===v);b.onclick=()=>{foundTagged=v;foundShown=100;search()};return b};
+  only.replaceChildren(chip('All ('+hits.length+')',false),chip((names.length===1?names[0]+' tag':'Tag only')+' ('+tagged.length+')',true));if(foundTagged)hits=tagged}
+ $('foundCount').textContent=(hits.length?plural(hits.length,'entry','entries'):'No entries match.')+(hits.length>foundShown?', showing the newest '+foundShown:'');
+ const more=$('foundMore');more.hidden=!!tagPick||hits.length<=foundShown;more.textContent='Show more ('+(hits.length-foundShown)+')';more.onclick=()=>{foundShown+=100;search()};
+ tagUI(hits);more.hidden=!!tagPick||hits.length<=foundShown;
+ $('foundList').replaceChildren(...(tagPick?tagCan(hits,tagPick.k):hits.slice(0,foundShown)).map(x=>{const b=hitRow(x,words);if(!tagPick){b.onclick=()=>openHit(x);return b}
   const show=()=>{const on=tagPick.on.has(x.id);b.classList.toggle('picked',on);b.setAttribute('aria-pressed',on)};b.classList.add('pick');show();
   b.onclick=()=>{tagPick.on.has(x.id)?tagPick.on.delete(x.id):tagPick.on.add(x.id);tagUI(hits);show()};return b}))}
 // choose a subcategory, then untick any result that shouldn't get it
@@ -1757,7 +1766,8 @@ function tagUI(hits){const box=$('foundTag'),subs=[...new Set(hits.flatMap(x=>su
  const can=tagCan(hits,tagPick.k),xs=can.filter(x=>tagPick.on.has(x.id)),k=tagPick.k,go=btn(k?'Tag '+xs.length+' as '+k:'Remove tag from '+xs.length,()=>{tagPick=tagOpen=null;markSub(xs,k);undo=null;store();render();search();toast(k?'Marked '+plural(xs.length,'entry','entries')+' as '+k:'Removed the tag from '+plural(xs.length,'entry','entries'))},'subtag');go.setAttribute('aria-pressed',!!xs.length);go.disabled=!xs.length;
  box.replaceChildren(btn('Select all',()=>{tagPick.on=new Set(can.map(x=>x.id));search()},'subtag'),btn('Clear',()=>{tagPick.on.clear();search()},'subtag'),btn('Cancel',()=>{tagPick=tagOpen=null;search()},'subtag'),go,el('div','Tap an entry to untick it.','mut'))}
 // show the entry in its month, already picked for edit or delete
-function openHit(x){openMonth(x.date.slice(0,7));selecting=true;sel.add(x.id);render();$('histList').querySelector('.sel')?.scrollIntoView({block:'center'})}
+function openHit(x){editEntry(x);$('showMonth').hidden=false;$('showMonth').onclick=()=>{closeSheet();resetForm();showInMonth(x)}}
+function showInMonth(x){openMonth(x.date.slice(0,7));selecting=true;sel.add(x.id);render();$('histList').querySelector('.sel')?.scrollIntoView({block:'center'})}
 $('q').oninput=search;
 
 /* sheets and pages */
@@ -1854,7 +1864,7 @@ const noteBackup=()=>{keep(BACKKEY,{on:today(),hash:hashOf(JSON.stringify(data))
 async function backUp(){if(!await save('home-expense-backup.json',JSON.stringify(data))){toast('The file was not saved');return}noteBackup();toast('Backed up');backedUI();remindUI()}
 function backedUI(){const b=kept(BACKKEY);$('backedLine').textContent=b?'Last backed up '+nice(b.on):'No backup on this device yet'}
 function remindUI(){$('backRemind')?.remove();const b=kept(BACKKEY),later=kept(LATERKEY);
- if(!dl||!data.items.length||(b?daysSince(b.on)<30||b.hash===hashOf(JSON.stringify(data)):data.items.length<10)||(later&&daysSince(later)>=0&&daysSince(later)<7))return;
+ if(!dl||!data.items.length||(b?daysSince(b.on)<14||b.hash===hashOf(JSON.stringify(data)):data.items.length<10)||(later&&daysSince(later)>=0&&daysSince(later)<7))return;
  const box=el('div',null,'remind'),text=el('div'),btn=(t,f,c)=>{const x=el('button',t,c);x.type='button';x.onclick=f;return x};box.id='backRemind';
  text.append(el('b',b?'Last backed up '+daysSince(b.on)+' days ago':'No backup on this device yet'),el('span','Your entries are only on this device.'));
  box.append(text,btn('Back up',backUp,'go'),btn('Later',()=>{keep(LATERKEY,today());remindUI()},'addlink'));
