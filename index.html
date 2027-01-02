@@ -471,7 +471,7 @@ html body button#travDrop.golink:not([hidden]){display:block;width:fit-content;m
 .exprow{display:flex;gap:8px}html body .exprow select{flex:1;min-width:0;width:auto}html body .expboth{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}html body .expboth[hidden]{display:none}html body .expboth input{width:18px;height:18px;min-height:0;margin:0;flex:0 0 auto}.exprow select:disabled{opacity:.5}
 #foundOnly{margin:6px 0}#foundOnly[hidden],#foundMore[hidden]{display:none}#foundMore{display:block;margin:10px auto}
 html body #showMonth{margin:0 8px 0 auto;width:auto;flex:0 0 auto;border:0;background:none;min-height:0;padding:4px 0;font-size:13px;color:var(--acc);text-decoration:underline}html body #showMonth[hidden]{display:none}
-.excl{background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0}.excl summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;list-style:none}.excl summary::-webkit-details-marker{display:none}.excl summary span{flex:1}.excl summary span::before{content:'▸ ';color:var(--acc)}.excl[open] summary span::before{content:'▾ '}.excl>.mut{margin:6px 0;font-size:12px}#monthExcl[hidden]{display:none}
+.yrsave{font:700 17px var(--hfont);margin-top:6px}html body .excl summary{display:list-item;list-style:inside disclosure-closed;cursor:pointer;font-size:14px;font-weight:600;padding:11px 0}html body .excl[open] summary{list-style-type:disclosure-open}.excl>.mut{margin:0 0 6px;font-size:12px}#monthExcl:not(:empty),.statview section>.excl{border-top:1px solid var(--line)}.statview section>.excl{margin-top:10px}.statview section>.excl summary{padding-bottom:2px}.statview section>.excl[open] summary{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -527,9 +527,8 @@ html body #showMonth{margin:0 8px 0 auto;width:auto;flex:0 0 auto;border:0;backg
   <div id="awayCal" role="group" aria-labelledby="daysName"></div>
   <div class="calbtns"><button type="button" id="calHere">All at home</button><button type="button" id="calAway">All overseas</button></div><button class="main">Save</button></details>
  <div class="bad" id="incErr" role="alert"></div>
-</form></section>
+</form><div id="monthExcl"></div></section>
 <details id="monthChecks" hidden><summary></summary><div></div></details>
-<div id="monthExcl"></div>
 <section id="histSection"><button type="button" id="selBtn">Select</button><button type="button" id="filtBtn">Filter</button><h2>History</h2>
  <div id="histFilters" role="group" aria-label="Filter history"></div><div id="histSum" aria-live="polite" hidden></div><div id="histList"></div></section>
 <div id="monthStats" hidden>
@@ -1504,15 +1503,17 @@ const monthsHome=y=>{const out=[];for(let m=firstEntry();m&&m<=thisMonth();m=nex
 const exclOpen={};
 function exclBox(rows,where,open){const m=new Map();rows.forEach(r=>{if(!r.x.extra)return;const w=r.x.whole||r.x,g=m.get(w.id)||{w,v:0};g.v+=r.v;m.set(w.id,g)});if(!m.size)return [];
  const list=[...m.values()].sort((a,b)=>b.w.date.localeCompare(a.w.date)),d=el('details',null,'excl'),sum=el('summary');d.open=!!exclOpen[where];
- sum.append(el('span','Excluded · '+plural(list.length,'entry','entries')),el('b',money(round0(list.reduce((a,g)=>a+g.v,0)))));d.append(sum);
- const fill=()=>{if(d.children.length>1)return;d.append(el('div','Not counted in the average a day or Budget left.','mut'),...list.map(g=>{const b=hitRow(g.w);b.onclick=()=>open(g.w);if(Math.abs(g.v-home(g.w))>0.005)b.children[1].append(el('div',money(g.v)+' of it here','mut'));return b}))};
+ sum.textContent='Excluded · '+money(round0(list.reduce((a,g)=>a+g.v,0)))+' · '+plural(list.length,'entry','entries');d.append(sum);
+ const fill=()=>{if(d.children.length>1)return;d.append(el('div','Not counted in daily average or budget balance.','mut'),...list.map(g=>{const b=hitRow(g.w);b.onclick=()=>open(g.w);if(Math.abs(g.v-home(g.w))>0.005)b.children[1].append(el('div',money(g.v)+' of it here','mut'));return b}))};
  if(d.open)fill();d.ontoggle=()=>{exclOpen[where]=d.open;if(d.open)fill()};return [d]}
 function renderYear(){
+ $('compare').hidden=scope==='both'||!['Months','Payment'].includes(yearPane);
  const sums=ms=>[ms.filter(earning).reduce((a,m)=>a+salaryFor(m),0),ms.filter(earning).reduce((a,m)=>a+(data.extraInc[m]||0),0)],payCell=ms=>{const [a,o]=sums(ms);return [a||!o?a?whole(a):'–':'0',o>0?'bud':null,o>0?'+'+whole(o):'']};
  const f=yearFigures(yearPick),hasS=sums(monthsSoFar(yearPick)).some(v=>v>0),box=$('yearStats'),head=el('section'),rows=f.months.flatMap(monthRows),saved=savedIn(monthsSoFar(yearPick)),all=yearPick==='all';
  head.append(el('div',all?'Total for all time':'Total in '+yearPick,'mut'),el('div',money(round0(f.total)),'alltotal'),el('div','Average '+(f.avg===null?'–':money(round0(f.avg))+' a month'),'mut'));
  const pd=yearPerDay(yearPick);if(pd&&rows.length)head.append(el('div','Average '+money(round0(pd.avg))+' a day · '+plural(pd.days,'day')+' '+atHome(),'mut'));
- if(saved!==null)head.append(el('div','Savings '+money(round0(saved)),'mut'));
+ if(saved!==null)head.append(el('div','Savings '+money(round0(saved)),'yrsave'+(saved<-0.5?' bad':'')));
+ head.append(...exclBox(rows,'stats',openHit));
  if(!rows.length&&yearPane!=='Bills'){box.replaceChildren(head,...(data.repeats.length?[tabsFor(['Months','Category','Bills','Highlights'],yearPane,n=>{yearPane=n;renderYear()})]:[]),el('div','Nothing logged yet.','mut'));return}
  if(yearPane==='Payment')yearPane='Months';
  const sec=(title,...kids)=>{const s=el('section'),h=el('h2',title);h.dataset.cur=curName(HOME);s.append(h,...kids);return s};
@@ -1541,7 +1542,7 @@ function renderYear(){
   pane=sec('By month',table(['Month',...(hasS?['Salary']:[]),'Spent','Savings','Days',...(hasB?['Budget']:[])],list.map(m=>{const g=figures(m);return [shortMonth(m),[...(hasS?[payCell([m])]:[]),whole(g.total),saveCell(savedIn([m])),whole(daysOf(m)),...(hasB?[budCell([m])]:[])],()=>openMonth(m)]}),list.length>1&&['Total',[...(hasS?[payCell(list)]:[]),whole(f.total),saveCell(saved),whole(yearAtHome(yearPick)),...(hasB?[budCell(list)]:[])]]));
   noteOn(pane,'About this table','Rounded to the dollar. Tap a month to open it. Days are days '+atHome()+'.'+(hasS&&list.some(m=>earning(m)&&data.extraInc[m]>0)?' The small + is other money received.':'')+(odd?' Left and over ignore expenses excluded from daily metrics.':''));
   if(canB){const b=el('button',hasB?'Hide budget':'Show budget','budBtn');b.type='button';b.onclick=()=>{budgetOn(!hasB);renderYear();document.querySelector('.budBtn')?.focus({preventScroll:true})};pane.querySelector('h2').append(b)}}
- box.replaceChildren(head,...exclBox(rows,'stats',openHit),tabsFor(['Months','Category','Bills','Highlights'],yearPane,n=>{yearPane=n;renderYear()}),...(yearPane==='Category'?[trendCard(rows,r=>r.x.cat,catName,false)]:[]),...(yearPane==='Bills'?billsPane():[pane]))}
+ box.replaceChildren(head,tabsFor(['Months','Category','Bills','Highlights'],yearPane,n=>{yearPane=n;renderYear()}),...(yearPane==='Category'?[trendCard(rows,r=>r.x.cat,catName,false)]:[]),...(yearPane==='Bills'?billsPane():[pane]))}
 
 /* home and travel together: a copy of a Travel Expense backup that is only ever read */
 const TLOOK={'Accommodation':['🛏️','#6f5bc4'],'Activities':['🥾','#0f8f7f'],'Entrance Fees':['🎟️','#a0522d'],'Flight':['✈️','#3f51b5'],'Laundry':['🧺','#3aa7c9'],'Permits and guides':['🪪','#8a6d4b']};
@@ -1965,7 +1966,7 @@ function paint(){
  $('findBox').hidden=screen!=='find';$('findScope').hidden=!inMonth;[...$('findScope').children].forEach((b,i)=>b.setAttribute('aria-pressed',oneMonth===!!i));
  $('homeView').hidden=inMonth||screen==='find';$('tripView').hidden=!inMonth||screen==='find';
  $('homeMain').hidden=$('homeSum').hidden=!main;$('homeStats').hidden=screen!=='stats';
- document.querySelector('#tripView .hero').hidden=$('savings').hidden=$('histSection').hidden=!main;$('monthChecks').hidden=!main||!$('monthChecks').lastElementChild.children.length;$('monthStats').hidden=screen!=='stats';$('monthExcl').hidden=!main;
+ document.querySelector('#tripView .hero').hidden=$('savings').hidden=$('histSection').hidden=!main;$('monthChecks').hidden=!main||!$('monthChecks').lastElementChild.children.length;$('monthStats').hidden=screen!=='stats';
  cls.toggle('intrip',inMonth);cls.toggle('darktop',!inMonth||main);cls.toggle('athome',!inMonth&&main);cls.toggle('hassum',!inMonth&&main);
  barUI()}
 
